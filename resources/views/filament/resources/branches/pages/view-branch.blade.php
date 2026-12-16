@@ -302,33 +302,6 @@
                 </tbody></table>
             </div>
 
-            <div style="border-top:0.5px solid #e5e7eb;padding:16px 20px;background:#f8fafc;">
-                <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:10px;">Last 3 Days Data</div>
-                <div style="overflow:auto;">
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:0.5px solid #e5e7eb;border-radius:12px;overflow:hidden;">
-                        <thead><tr>
-                            <th style="{{ $th }}">Date</th>
-                            <th style="{{ $th }}">Employee</th>
-                            <th style="{{ $th }}">KPI</th>
-                            <th style="{{ $th }}">Target</th>
-                            <th style="{{ $th }}">Actual</th>
-                        </tr></thead>
-                        <tbody>
-                        @forelse($this->getLastThreeDaysActuals() as $item)
-                            <tr style="border-top:1px solid #eef2f7;">
-                                <td style="{{ $td }}">{{ $item->report?->business_date?->format('Y-m-d') ?? '-' }}</td>
-                                <td style="{{ $td }}">{{ $item->report?->employee?->name ?? '-' }}</td>
-                                <td style="{{ $td }}">{{ $item->kpi?->name ?? '-' }}</td>
-                                <td style="{{ $td }}">{{ number_format((float)$item->target_value,2) }}</td>
-                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$item->actual_value,2) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5" style="padding:18px;text-align:center;color:#64748b;">No data for last 3 days.</td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
 
         <div x-show="tab==='pending_approval'" x-cloak style="{{ $panel }}">
