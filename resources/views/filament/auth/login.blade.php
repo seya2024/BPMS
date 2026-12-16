@@ -246,10 +246,110 @@
         /* Classic mode */
         .bpms-login.mode-classic { grid-template-columns: 1fr; }
         .bpms-login.mode-classic .bpms-hero { display: none; }
-        .bpms-login.mode-classic .bpms-panel { min-height: 100dvh; background: linear-gradient(180deg,#eef4fb 0%,#e7eff8 100%); }
-        .bpms-login.mode-classic .bpms-card { border-radius: 18px; box-shadow: 0 10px 30px rgba(15,23,42,.08); }
+        .bpms-login.mode-classic .bpms-panel {
+            min-height: 100dvh;
+            padding: 88px 20px 40px;
+            background:
+                radial-gradient(900px 420px at 15% 10%, rgba(37,99,235,.14), transparent 60%),
+                radial-gradient(700px 360px at 85% 20%, rgba(96,165,250,.16), transparent 60%),
+                radial-gradient(500px 260px at 50% 100%, rgba(2,62,138,.06), transparent 65%),
+                linear-gradient(180deg,#EFF6FF 0%, #eaf2ff 45%, #f7faff 100%);
+            overflow: hidden;
+        }
+        .bpms-login.mode-classic .bpms-panel::before,
+        .bpms-login.mode-classic .bpms-panel::after {
+            content: '';
+            position: absolute;
+            border-radius: 999px;
+            pointer-events: none;
+        }
+        .bpms-login.mode-classic .bpms-panel::before {
+            width: 420px; height: 420px; top: -120px; left: -100px;
+            border: 1px solid rgba(37,99,235,.10);
+            box-shadow: 0 0 0 40px rgba(37,99,235,.03), 0 0 0 90px rgba(37,99,235,.02);
+        }
+        .bpms-login.mode-classic .bpms-panel::after {
+            width: 320px; height: 320px; right: -80px; bottom: 40px;
+            background: radial-gradient(circle at 30% 30%, rgba(37,99,235,.10), rgba(37,99,235,.02));
+            border: 1px solid rgba(37,99,235,.08);
+        }
+        .bpms-classic-decor { display: none; }
+        .bpms-login.mode-classic .bpms-classic-decor {
+            display: block;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(37,99,235,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37,99,235,.035) 1px, transparent 1px);
+            background-size: 34px 34px;
+            mask-image: radial-gradient(ellipse at center, black 35%, transparent 100%);
+        }
+        .bpms-login.mode-classic .bpms-card {
+            max-width: 460px;
+            border-radius: 24px;
+            border: 1px solid #dbe7f5;
+            box-shadow: 0 24px 60px rgba(37,99,235,.12), 0 8px 24px rgba(15,23,42,.06);
+            padding: 36px 32px 28px;
+        }
         .bpms-login.mode-classic .bpms-card::before { display: none; }
-        .dark .bpms-login.mode-classic .bpms-panel { background: linear-gradient(180deg,#0f172a 0%, #111827 100%); }
+        .bpms-classic-brand { display: none; }
+        .bpms-login.mode-classic .bpms-classic-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .bpms-classic-brand img {
+            height: 72px; width: auto; display: block;
+            border-radius: 18px; background: #fff; padding: 8px;
+            border: 1px solid #e5edf7;
+            box-shadow: 0 10px 24px rgba(37,99,235,.10);
+        }
+        .bpms-classic-brand .app-name {
+            margin-top: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            color: #023E8A;
+            text-transform: uppercase;
+        }
+        .bpms-classic-brand .app-sub {
+            margin-top: 4px;
+            font-size: .9rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .bpms-login.mode-classic .bpms-card-badge { display: none; }
+        .bpms-login.mode-classic .bpms-card h2,
+        .bpms-login.mode-classic .bpms-card > p { text-align: center; }
+        .bpms-login.mode-classic .bpms-card h2 { font-size: 1.75rem; color: #0f172a; }
+        .bpms-login.mode-classic .bpms-card > p { color: #64748b; }
+        .bpms-login.mode-classic .bpms-submit { background: #2563EB; border-radius: 12px; min-height: 48px; box-shadow: 0 10px 20px rgba(37,99,235,.22); }
+        .bpms-login.mode-classic .bpms-submit:hover { background: #1d4ed8; }
+        .bpms-login.mode-classic .bpms-note { background: #f8fbff; border: 1px solid #e6eef8; border-radius: 12px; padding: 14px 14px; margin-top: 22px; }
+        .bpms-login.mode-classic .bpms-footer { margin-top: 18px; color: #64748b; font-size: .76rem; line-height: 1.7; }
+        .bpms-login.mode-classic .bpms-footer .slogan { display: block; margin-top: 6px; color: #2563EB; font-weight: 700; letter-spacing: .01em; }
+        .bpms-footer .slogan { display: none; }
+        .bpms-login.mode-classic .bpms-classic-art {
+            display: block !important;
+            position: absolute;
+            width: min(720px, 90vw);
+            height: auto;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: .55;
+            pointer-events: none;
+            filter: saturate(.9);
+        }
+        .dark .bpms-login.mode-classic .bpms-classic-art { opacity: .18; }
+        .dark .bpms-login.mode-classic .bpms-panel { background: radial-gradient(800px 400px at 50% 0%, rgba(59,130,246,.12), transparent 65%), linear-gradient(180deg,#0f172a 0%, #111827 100%); }
+        .dark .bpms-login.mode-classic .bpms-classic-decor { background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px); }
+        .dark .bpms-login.mode-classic .bpms-classic-brand .app-name { color: #bfdbfe; }
+        .dark .bpms-login.mode-classic .bpms-classic-brand .app-sub { color: #94a3b8; }
+        .dark .bpms-login.mode-classic .bpms-note { background: rgba(30,41,59,.6); border-color: rgba(71,85,105,.6); }
 
         @keyframes bpms-spin { to { transform: rotate(360deg); } }
 
@@ -334,12 +434,31 @@
         </section>
 
         <section class="bpms-panel" aria-label="Sign in">
+            <div class="bpms-classic-decor" aria-hidden="true"></div>
+            <svg class="bpms-classic-art" aria-hidden="true" viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+                <g opacity=".55">
+                    <path d="M40 290 L140 220 L230 250 L330 150 L430 180 L560 90" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="140" cy="220" r="4" fill="#60A5FA"/><circle cx="230" cy="250" r="4" fill="#60A5FA"/>
+                    <circle cx="330" cy="150" r="4" fill="#60A5FA"/><circle cx="430" cy="180" r="4" fill="#60A5FA"/><circle cx="560" cy="90" r="4" fill="#2563EB"/>
+                    <rect x="70" y="250" width="26" height="50" rx="6" fill="#BFDBFE"/><rect x="160" y="225" width="26" height="75" rx="6" fill="#93C5FD"/>
+                    <rect x="250" y="200" width="26" height="100" rx="6" fill="#BFDBFE"/><rect x="340" y="170" width="26" height="130" rx="6" fill="#93C5FD"/>
+                    <rect x="430" y="140" width="26" height="160" rx="6" fill="#60A5FA"/><rect x="520" y="110" width="26" height="190" rx="6" fill="#2563EB" fill-opacity=".55"/>
+                </g>
+            </svg>
             <div class="bpms-mode-switch" aria-label="Login view mode">
                 <button type="button" class="bpms-mode-btn" :class="{ 'is-active': mode === 'modern' }" @click="mode='modern'">Modern</button>
                 <button type="button" class="bpms-mode-btn" :class="{ 'is-active': mode === 'classic' }" @click="mode='classic'">Classic</button>
             </div>
 
             <div class="bpms-card">
+                <div class="bpms-classic-brand">
+                    @if($brandLogo)
+                        <img src="{{ $brandLogo }}" alt="BPM logo">
+                    @endif
+                    <div class="app-name">BPM</div>
+                    <div class="app-sub">Branch Performance Management</div>
+                </div>
+
                 <div class="bpms-card-badge">
                     <x-filament::icon icon="heroicon-m-lock-closed" class="h-4 w-4" />
                     {{ $isMultiFactor ? 'Verification Required' : 'Authorized Access' }}
@@ -373,7 +492,9 @@
                 </div>
 
                 <div class="bpms-footer">
-                    &copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.
+                    <span x-show="mode !== 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
+                    <span x-show="mode === 'classic'">&copy; {{ date('Y') }} BPM. All rights reserved.</span>
+                    <span class="slogan">Drive Performance. Achieve More.</span>
                 </div>
             </div>
         </section>
