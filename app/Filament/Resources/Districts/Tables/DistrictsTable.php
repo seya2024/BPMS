@@ -45,7 +45,9 @@ class DistrictsTable
                     ->default(null),
             ])
             ->groups([
-                'location_type',
+                \Filament\Tables\Grouping\Group::make('location_type')
+                    ->label('Classification')
+                    ->collapsible()->collapsed(),
             ])
             ->defaultGroup('location_type')
             ->defaultSort('name')
