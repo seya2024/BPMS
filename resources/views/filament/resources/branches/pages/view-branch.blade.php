@@ -49,7 +49,6 @@
                 'employees' => ['Employees','heroicon-o-users', \App\Models\User::where('branch_id',$this->record->id)->count()],
                 'kpis' => ['KPI Targets','heroicon-o-flag', \App\Models\EmployeeKpiAssignment::where('branch_id',$this->record->id)->count()],
                 'achievements' => ['Achievements','heroicon-o-chart-bar', \App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->count()],
-                'daily_actual' => ['Daily Actual','heroicon-o-document-chart-bar', \App\Models\DailyPerformanceItem::whereHas('report', fn($q)=>$q->where('branch_id',$this->record->id))->count()],
             ];
             if ($subCount > 0 || ! $this->record->parent_branch_id) {
                 $tabs['subbranches'] = ['Sub-Branches','heroicon-o-building-storefront', $subCount];
