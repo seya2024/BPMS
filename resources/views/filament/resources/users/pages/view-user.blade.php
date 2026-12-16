@@ -200,12 +200,14 @@
                             ->where('user_id', $r->id)
                             ->with(['district','branch','jobPosition','assignedBy'])
                             ->latest('id')
-                            ->paginate(1, ['*'], 'assignmentPage');
+                            ->limit(50)
+                            ->get();
                     @endphp
-                    <div style="overflow:auto;">
+                    <div style="overflow:auto;max-height:320px;">
                         <table class="ep-table">
                             <thead>
                                 <tr>
+                                    <th>#</th>
                                     <th>District</th>
                                     <th>Branch</th>
                                     <th>Grade</th>
@@ -215,8 +217,9 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($history as $h)
-                                    <tr>
+                                @forelse($history as $i => $h)
+                                    <tr style="{{ $i === 0 ? 'background:#f8fbff;' : '' }}">
+                                        <td>{{ $i + 1 }} @if($i === 0)<span style="margin-left:6px;font-size:10px;font-weight:700;color:#2563EB;">Latest</span>@endif</td>
                                         <td>{{ $h->district?->name ?? '-' }}</td>
                                         <td>{{ $h->branch?->name ?? '-' }}</td>
                                         <td>{{ $h->grade ?: '-' }}</td>
@@ -225,13 +228,10 @@
                                         <td>{{ $h->assignedBy?->name ?? '-' }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="6" style="padding:18px;color:#64748b;text-align:center;">No assignment history found.</td></tr>
+                                    <tr><td colspan="7" style="padding:18px;color:#64748b;text-align:center;">No assignment history found.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
-                    </div>
-                    <div style="margin-top:10px;">
-                        {{ $history->links() }}
                     </div>
                 </div>
 

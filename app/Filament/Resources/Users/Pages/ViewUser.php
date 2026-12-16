@@ -11,12 +11,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Pages\ViewRecord;
-use Livewire\WithPagination;
-
 class ViewUser extends ViewRecord
-{
-    use WithPagination;
-    protected static ?string $title = 'Employee Profile';
+{    protected static ?string $title = 'Employee Profile';
     protected static string $resource = UserResource::class;
     protected string $view = 'filament.resources.users.pages.view-user';
 
