@@ -16,10 +16,10 @@
         .ep-wrap { width:100%; }
         .ep-grid { display:grid; grid-template-columns: 320px minmax(0,1fr); gap:24px; align-items:start; }
         .ep-card { background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); border:1px solid #DCE5F2; border-top:4px solid #2563EB; border-radius:24px; box-shadow:0 10px 30px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04); box-sizing:border-box; }
-        .ep-side { padding:28px; }
+        .ep-side { padding:28px; position:sticky; top:1rem; }
         .ep-avatar { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; padding-bottom:18px; margin-bottom:6px; border-bottom:1px solid rgba(148,163,184,.18); }
         .ep-avatar img { width:140px; height:140px; border-radius:999px; object-fit:cover; border:4px solid #eff6ff; box-shadow:0 8px 20px rgba(37,99,235,.15); background:#fff; }
-        .ep-name { font-size:1.2rem; font-weight:800; color:#0f172a; margin-top:6px; letter-spacing:-0.01em; }
+        .ep-name { font-size:1.2rem; font-weight:800; color:#0f172a; margin-top:6px; }
         .ep-muted { color:#64748b; font-size:.875rem; word-break:break-word; }
         .ep-meta { margin-top:14px; display:flex; flex-direction:column; }
         .ep-meta-row { display:flex; justify-content:space-between; gap:12px; font-size:.875rem; padding:11px 0; border-bottom:1px dashed rgba(148,163,184,.35); }
@@ -30,7 +30,7 @@
         .ep-badge-ok { background:#ecfdf5; color:#047857; }
         .ep-badge-no { background:#fef2f2; color:#b91c1c; }
         .ep-main { padding:24px; min-width:0; }
-        .ep-section-title { font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:4px; letter-spacing:-0.01em; }
+        .ep-section-title { font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:4px; }
         .ep-section-sub { color:#64748b; font-size:.875rem; margin-bottom:18px; }
         .ep-fields { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
         .ep-field { padding:14px 16px; background:#f8fbff; border:1px solid #e6eef8; border-radius:14px; }
@@ -40,12 +40,11 @@
         .dark .ep-name, .dark .ep-meta-v, .dark .ep-section-title, .dark .ep-field-v { color: #f8fafc; }
         .dark .ep-muted, .dark .ep-meta-k, .dark .ep-section-sub, .dark .ep-field-k { color: #a1a1aa; }
         .dark .ep-field { background: rgb(39 39 42); border-color: rgba(63,63,70,.9); }
-        .dark .ep-avatar { border-bottom-color: rgba(63,63,70,.7); }
-        @media (max-width: 1024px) { .ep-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 1024px) { .ep-grid { grid-template-columns: 1fr; } .ep-side{position:static;} }
         @media (max-width: 640px) { .ep-fields { grid-template-columns: 1fr; } .ep-main, .ep-side { padding:16px; } }
     </style>
 
-    <div class="ep-wrap">
+    <div class="ep-wrap" x-data="{ tab: 'profile' }">
         <div class="ep-grid">
             <aside class="ep-card ep-side">
                 <div class="ep-avatar">
@@ -56,24 +55,40 @@
                 <div class="ep-meta">
                     <div class="ep-meta-row"><span class="ep-meta-k">Domain</span><span class="ep-meta-v">{{ $r->domain ?: '-' }}</span></div>
                     <div class="ep-meta-row"><span class="ep-meta-k">Status</span><span class="ep-meta-v"><span class="ep-badge" style="background:{{ $statusColor[0] }};color:{{ $statusColor[1] }};">{{ ucfirst($status) }}</span></span></div>
-                    <div class="ep-meta-row"><span class="ep-meta-k">Active</span><span class="ep-meta-v">@if($r->is_active)<span class="ep-badge ep-badge-ok">Active</span>@else<span class="ep-badge ep-badge-no">Inactive</span>@endif</span></div>
-                    <div class="ep-meta-row"><span class="ep-meta-k">Locked</span><span class="ep-meta-v">@if($r->is_locked)<span class="ep-badge ep-badge-no">Locked</span>@else<span class="ep-badge ep-badge-ok">No</span>@endif</span></div>
-                    <div class="ep-meta-row"><span class="ep-meta-k">MFA</span><span class="ep-meta-v">@if($r->mfa_enabled)<span class="ep-badge ep-badge-ok">Enabled</span>@else<span class="ep-badge ep-badge-no">Disabled</span>@endif</span></div>
+                    <div class="ep-meta-row"><span class="ep-meta-k">Account Status</span><span class="ep-meta-v">@if($r->is_active)<span class="ep-badge ep-badge-ok">Active</span>@else<span class="ep-badge ep-badge-no">Inactive</span>@endif</span></div>
                 </div>
             </aside>
 
             <section class="ep-card ep-main">
-                <div class="ep-section-title">Employee Profile</div>
-                <div class="ep-section-sub">Permanent employee information.</div>
-                <div class="ep-fields">
-                    <div class="ep-field"><div class="ep-field-k">Full Name</div><div class="ep-field-v">{{ $fullName }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Phone</div><div class="ep-field-v">{{ $r->phone ?: '-' }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Email</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Gender</div><div class="ep-field-v">{{ $r->gender ? ucfirst($r->gender) : '-' }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Education Level</div><div class="ep-field-v">{{ $r->education_level ?: '-' }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Date of Birth</div><div class="ep-field-v">{{ $r->date_of_birth ? \Illuminate\Support\Carbon::parse($r->date_of_birth)->format('M d, Y') : '-' }}</div></div>
-                    <div class="ep-field"><div class="ep-field-k">Status</div><div class="ep-field-v">{{ ucfirst($status) }}</div></div>
+                <x-filament::tabs label="Profile sections">
+                    <x-filament::tabs.item alpine-active="tab === 'profile'" icon="heroicon-o-user" x-on:click="tab = 'profile'">Profile Information</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'status'" icon="heroicon-o-shield-check" x-on:click="tab = 'status'">Account Status</x-filament::tabs.item>
+                </x-filament::tabs>
+                <div style="height:18px"></div>
+
+                <div x-show="tab === 'profile'" x-cloak>
+                    <div class="ep-section-title">Profile Information</div>
+                    <div class="ep-section-sub">Permanent employee information.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">Full Name</div><div class="ep-field-v">{{ $fullName }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Phone</div><div class="ep-field-v">{{ $r->phone ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Email</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Gender</div><div class="ep-field-v">{{ $r->gender ? ucfirst($r->gender) : '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Education Level</div><div class="ep-field-v">{{ $r->education_level ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Date of Birth</div><div class="ep-field-v">{{ $r->date_of_birth ? \Illuminate\Support\Carbon::parse($r->date_of_birth)->format('M d, Y') : '-' }}</div></div>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'status'" x-cloak>
+                    <div class="ep-section-title">Account Status</div>
+                    <div class="ep-section-sub">Employee account access and security status.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">Status</div><div class="ep-field-v">{{ ucfirst($status) }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Active</div><div class="ep-field-v">{{ $r->is_active ? 'Yes' : 'No' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Locked</div><div class="ep-field-v">{{ $r->is_locked ? 'Yes' : 'No' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">MFA</div><div class="ep-field-v">{{ $r->mfa_enabled ? 'Enabled' : 'Disabled' }}</div></div>
+                    </div>
                 </div>
             </section>
         </div>
