@@ -411,11 +411,22 @@
                         <span style="font-weight:800;color:#334155;">Immediate Supervisor:</span>
                         <span>{{ auth()->user()?->supervisor?->name ?? '-' }}</span>
                     </div>
-                    @php $dailyStatus = $this->getCurrentDailyReportStatus(); @endphp
+                    @php
+                        $dailyStatus = $this->getCurrentDailyReportStatus();
+                        $statusLabel = 'Not Submitted';
+                        $statusBg = '#f1f5f9'; $statusColor = '#475569'; $statusBorder = '#e2e8f0';
+                        if (in_array($dailyStatus, ['pending_supervisor','pending_district','pending_hq'])) {
+                            $statusLabel = 'Pending'; $statusBg='#fffbeb'; $statusColor='#b45309'; $statusBorder='#fde68a';
+                        } elseif ($dailyStatus === 'final_approved') {
+                            $statusLabel = 'Approved'; $statusBg='#ecfdf5'; $statusColor='#166534'; $statusBorder='#bbf7d0';
+                        } elseif (in_array($dailyStatus, ['rejected_by_supervisor','rejected_by_district'])) {
+                            $statusLabel = 'Rejected'; $statusBg='#fef2f2'; $statusColor='#b91c1c'; $statusBorder='#fecaca';
+                        }
+                    @endphp
                     <div style="font-size:12px;color:#64748b;">
                         <span style="font-weight:800;color:#334155;">Status:</span>
-                        <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:{{ $dailyStatus === 'final_approved' ? '#ecfdf5' : (($dailyStatus === 'rejected_by_supervisor' || $dailyStatus === 'rejected_by_district') ? '#fef2f2' : '#fffbeb') }};color:{{ $dailyStatus === 'final_approved' ? '#166534' : (($dailyStatus === 'rejected_by_supervisor' || $dailyStatus === 'rejected_by_district') ? '#b91c1c' : '#b45309') }};border:1px solid {{ $dailyStatus === 'final_approved' ? '#bbf7d0' : (($dailyStatus === 'rejected_by_supervisor' || $dailyStatus === 'rejected_by_district') ? '#fecaca' : '#fde68a') }};">
-                            {{ $dailyStatus ? str($dailyStatus)->replace('_',' ')->title() : 'Not Submitted' }}
+                        <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:{{ $statusBg }};color:{{ $statusColor }};border:1px solid {{ $statusBorder }};">
+                            {{ $statusLabel }}
                         </span>
                     </div>
                 </div>
