@@ -203,13 +203,12 @@ class ViewBranch extends ViewRecord
             ->modalWidth('2xl')
             ->form([
                 TextInput::make('name')->required()->maxLength(255),
-                TextInput::make('code')->required()->maxLength(50),
                 TextInput::make('grade')->maxLength(50),
             ])
             ->action(function (array $data): void {
                 Branch::create([
                     'name' => $data['name'],
-                    'code' => $data['code'],
+                    'code' => $this->record->code, // same code as main branch
                     'grade' => $data['grade'] ?? null,
                     'district_id' => $this->record->district_id,
                     'bankingType_id' => $this->record->bankingType_id,

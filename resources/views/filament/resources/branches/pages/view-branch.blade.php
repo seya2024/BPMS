@@ -27,7 +27,8 @@
                                 ['label'=>'KPI Assignments','value'=>\App\Models\EmployeeKpiAssignment::where('branch_id',$this->record->id)->count(),'icon'=>'heroicon-o-flag'],
                                 ['label'=>'Reports','value'=>\App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->count(),'icon'=>'heroicon-o-chart-bar'],
                             ];
-                            if ($subCount > 0) { $stats[] = ['label'=>'Sub-Branches','value'=>$subCount,'icon'=>'heroicon-o-building-storefront']; }
+                            $tabs['daily_actual'] = ['Daily Actual','heroicon-o-document-chart-bar', \App\Models\DailyPerformanceItem::whereHas('report', fn($q)=>$q->where('branch_id',$this->record->id))->count()];
+            if ($subCount > 0) { $stats[] = ['label'=>'Sub-Branches','value'=>$subCount,'icon'=>'heroicon-o-building-storefront']; }
                         @endphp
                         @foreach($stats as $stat)
                             <div style="flex:1 1 130px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;">
