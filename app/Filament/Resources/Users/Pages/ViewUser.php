@@ -16,6 +16,7 @@ class ViewUser extends ViewRecord
 {
     protected static ?string $title = 'Employee Profile';
     protected static string $resource = UserResource::class;
+    protected string $view = 'filament.resources.users.pages.view-user';
 
     protected function getHeaderActions(): array
     {
