@@ -493,7 +493,6 @@
                 <div class="bpms-footer">
                     <span x-show="mode !== 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
                     <span x-show="mode === 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
-                    <span class="slogan">Drive Performance. Achieve More.</span>
                 </div>
             </div>
         </section>
