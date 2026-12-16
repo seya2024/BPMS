@@ -36,10 +36,12 @@
         .ep-field { padding:14px 16px; background:#f8fbff; border:1px solid #e6eef8; border-radius:14px; }
         .ep-field-k { font-size:12px; font-weight:700; color:#64748b; margin-bottom:6px; text-transform:uppercase; letter-spacing:.02em; }
         .ep-field-v { font-size:14px; font-weight:600; color:#0f172a; word-break:break-word; }
+        .ep-divider { margin:24px 0 18px; border:0; border-top:1px solid #e6eef8; }
         .dark .ep-card { background: linear-gradient(180deg, rgb(24 24 27) 0%, rgb(20 20 23) 100%) !important; border-color: rgba(63,63,70,.9); border-top-color: #2563EB; color: #e4e4e7; }
         .dark .ep-name, .dark .ep-meta-v, .dark .ep-section-title, .dark .ep-field-v { color: #f8fafc; }
         .dark .ep-muted, .dark .ep-meta-k, .dark .ep-section-sub, .dark .ep-field-k { color: #a1a1aa; }
         .dark .ep-field { background: rgb(39 39 42); border-color: rgba(63,63,70,.9); }
+        .dark .ep-divider { border-top-color: rgba(63,63,70,.9); }
         @media (max-width: 1024px) { .ep-grid { grid-template-columns: 1fr; } .ep-side{position:static;} }
         @media (max-width: 640px) { .ep-fields { grid-template-columns: 1fr; } .ep-main, .ep-side { padding:16px; } }
     </style>
@@ -62,7 +64,6 @@
             <section class="ep-card ep-main">
                 <x-filament::tabs label="Profile sections">
                     <x-filament::tabs.item alpine-active="tab === 'profile'" icon="heroicon-o-user" x-on:click="tab = 'profile'">Profile</x-filament::tabs.item>
-                    <x-filament::tabs.item alpine-active="tab === 'account'" icon="heroicon-o-shield-check" x-on:click="tab = 'account'">Account & Security</x-filament::tabs.item>
                 </x-filament::tabs>
                 <div style="height:18px"></div>
 
@@ -79,21 +80,32 @@
                         <div class="ep-field"><div class="ep-field-k">Education Level</div><div class="ep-field-v">{{ $r->education_level ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Date of Birth</div><div class="ep-field-v">{{ $r->date_of_birth ? \Illuminate\Support\Carbon::parse($r->date_of_birth)->format('M d, Y') : '-' }}</div></div>
                     </div>
-                </div>
 
-                <div x-show="tab === 'account'" x-cloak>
-                    <div class="ep-section-title">Account & Security</div>
-                    <div class="ep-section-sub">Account identity, status, and security details.</div>
+                    <hr class="ep-divider">
+                    <div class="ep-section-title">Account</div>
+                    <div class="ep-section-sub">Account identity and contact details.</div>
                     <div class="ep-fields">
                         <div class="ep-field"><div class="ep-field-k">Email Address</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Phone</div><div class="ep-field-v">{{ $r->phone ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Status</div><div class="ep-field-v">{{ ucfirst($status) }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Active</div><div class="ep-field-v">{{ $r->is_active ? 'Yes' : 'No' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Locked</div><div class="ep-field-v">{{ $r->is_locked ? 'Yes' : 'No' }}</div></div>
+                    </div>
+
+                    <hr class="ep-divider">
+                    <div class="ep-section-title">Security</div>
+                    <div class="ep-section-sub">Security and access controls.</div>
+                    <div class="ep-fields">
                         <div class="ep-field"><div class="ep-field-k">MFA</div><div class="ep-field-v">{{ $r->mfa_enabled ? 'Enabled' : 'Disabled' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Locked</div><div class="ep-field-v">{{ $r->is_locked ? 'Yes' : 'No' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Must Change Password</div><div class="ep-field-v">{{ $r->must_change_password ? 'Yes' : 'No' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Last Login</div><div class="ep-field-v">{{ $r->last_login_at ? \Illuminate\Support\Carbon::parse($r->last_login_at)->format('M d, Y H:i') : 'Never' }}</div></div>
+                    </div>
+
+                    <hr class="ep-divider">
+                    <div class="ep-section-title">Status</div>
+                    <div class="ep-section-sub">Current account state.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">Status</div><div class="ep-field-v">{{ ucfirst($status) }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Active</div><div class="ep-field-v">{{ $r->is_active ? 'Yes' : 'No' }}</div></div>
                     </div>
                 </div>
             </section>

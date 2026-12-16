@@ -44,29 +44,6 @@ class ViewUser extends ViewRecord
                         Notify::done('Employee deactivated', $this->record->name . ' can no longer sign in. Their data is kept and the account can be reactivated.');
                     })
                     ->visible(fn () => $this->record->is_active && $this->record->status === 'active'),
-                Action::make('approve')
-                    ->label('Approve')
-                    ->icon('heroicon-o-check-badge')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->action(function (): void {
-                        $this->record->update(['status' => 'active', 'is_active' => true, 'approved_by' => auth()->id(), 'approved_at' => now()]);
-                        Notify::done('Employee approved', $this->record->name . ' is now active and can sign in.');
-                    })
-                    ->visible(fn () => $this->record->isPending()),
-                Action::make('reject')
-                    ->label('Reject')
-                    ->icon('heroicon-o-x-mark')
-                    ->color('danger')
-                    ->requiresConfirmation()
-                    ->action(function (): void {
-                        $this->record->update(['status' => 'inactive', 'is_active' => false]);
-                        Notify::declined('Employee rejected', 'The request from ' . $this->record->name . ' was declined. The account stays inactive until approved.');
-                    })
-                    ->visible(fn () => $this->record->isPending()),
-            ])->label('Account')->icon('heroicon-m-user')->button()->color('gray'),
-
-            \Filament\Actions\ActionGroup::make([
                 Action::make('lock')
                     ->label('Lock')
                     ->icon('heroicon-o-lock-closed')
@@ -122,7 +99,7 @@ class ViewUser extends ViewRecord
                         $count = $this->record->tokens()->delete();
                         Notify::done('Sessions revoked', $count > 0 ? $count . ' active session(s) ended for ' . $this->record->name . '.' : 'No active sessions found for ' . $this->record->name . '.');
                     }),
-            ])->label('Security')->icon('heroicon-m-lock-closed')->button()->color('gray'),
+            ])->label('Account & Security')->icon('heroicon-m-shield-check')->button()->color('gray'),
         ];
     }
 }
