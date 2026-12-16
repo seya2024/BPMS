@@ -1200,6 +1200,7 @@ class ViewBranch extends ViewRecord
     {
         return \App\Models\DailyPerformanceReport::query()
             ->where('branch_id', $this->record->id)
+            ->whereDate('business_date', now()->toDateString())
             ->whereIn('status', ['pending_supervisor', 'pending_district', 'pending_hq'])
             ->with(['employee', 'supervisor', 'items.kpi'])
             ->latest('business_date')
