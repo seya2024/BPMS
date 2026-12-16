@@ -91,6 +91,9 @@
                     <button type="button" wire:click="mountAction('assignEmployeeKpis')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">
                         <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign Employee KPIs
                     </button>
+                    <button type="button" wire:click="mountAction('updateLeaveStatus')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">
+                        <x-filament::icon icon="heroicon-o-clock" class="h-4 w-4" /> Leave Status
+                    </button>
                 </div>
             </div>
             <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
@@ -303,7 +306,7 @@
             <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                 <div>
                     <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
-                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Select business day, then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Select business day (today or past 3 days), then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
                     <div>

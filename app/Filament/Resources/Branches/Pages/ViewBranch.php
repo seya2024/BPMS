@@ -89,6 +89,7 @@ class ViewBranch extends ViewRecord
                 ->get();
             if ($assignments->isEmpty()) continue;
 
+            $onLeave = ($emp->leave_status ?? 'active') === 'on_leave';
             $rows = [];
             foreach ($assignments as $a) {
                 $key = $emp->id . '_' . $a->kpi_id;
@@ -97,13 +98,14 @@ class ViewBranch extends ViewRecord
                     'employee_id' => $emp->id,
                     'kpi_id' => $a->kpi_id,
                     'kpi_name' => $a->kpi?->name ?? '-',
-                    'daily_target' => round(((float)$a->target_value) / $wd, 4),
+                    'daily_target' => $onLeave ? 0.0 : round(((float)$a->target_value) / $wd, 4),
                     'assignment_id' => $a->id,
+                    'on_leave' => $onLeave,
                 ];
             }
             $groups[] = [
                 'employee_id' => $emp->id,
-                'employee_name' => $emp->name,
+                'employee_name' => $emp->name . ($onLeave ? ' (On Leave)' : ''),
                 'supervisor_id' => $emp->supervisor_id,
                 'rows' => $rows,
             ];
@@ -117,6 +119,13 @@ class ViewBranch extends ViewRecord
         $date = $this->businessDate ?: null;
         if (!$date || !strtotime($date)) {
             Notification::make()->title('Business day is required')->danger()->send();
+            return;
+        }
+
+        $bd = \Carbon\Carbon::parse($date)->startOfDay();
+        $today = now()->startOfDay();
+        if ($bd->gt($today) || $bd->lt($today->copy()->subDays(3))) {
+            Notification::make()->title('Business day not allowed')->body('You can fill only for today and the past 3 days.')->danger()->send();
             return;
         }
 
@@ -139,6 +148,9 @@ class ViewBranch extends ViewRecord
             $canFill = ((int) $employee->id === (int) auth()->id()) || ((int) $employee->supervisor_id === (int) auth()->id());
             if (! $canFill) {
                 continue;
+            }
+            if (($employee->leave_status ?? 'active') === 'on_leave') {
+                continue; // On leave: target considered 0, no daily actual submission.
             }
 
             $items = [];
@@ -368,6 +380,33 @@ class ViewBranch extends ViewRecord
                 ]);
 
                 Notification::make()->title('Sub-branch added')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
+    public function updateLeaveStatusAction(): Action
+    {
+        return Action::make('updateLeaveStatus')
+            ->label('Update Leave Status')
+            ->icon('heroicon-o-clock')
+            ->color('gray')
+            ->modalWidth('md')
+            ->form([
+                Select::make('employee_id')
+                    ->label('Employee')
+                    ->options(fn () => User::query()->where('branch_id', $this->record->id)->orderBy('name')->pluck('name', 'id'))
+                    ->searchable()
+                    ->required(),
+                Select::make('leave_status')
+                    ->label('Leave Status')
+                    ->options(['active' => 'On Duty', 'on_leave' => 'On Leave'])
+                    ->required()
+                    ->default('active'),
+            ])
+            ->action(function (array $data): void {
+                $employee = User::query()->where('branch_id', $this->record->id)->findOrFail($data['employee_id']);
+                $employee->update(['leave_status' => $data['leave_status']]);
+                Notification::make()->title('Leave status updated')->success()->send();
                 $this->dispatch('$refresh');
             });
     }
