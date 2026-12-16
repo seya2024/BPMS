@@ -59,9 +59,15 @@
         <div class="ep-grid">
             <aside class="ep-card ep-side">
                 <div class="ep-avatar">
-                    <img src="{{ $photo }}" alt="{{ $fullName }}" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode(trim(($r->first_name ?? '') . ' ' . ($r->father_name ?? ''))) }}&background=2563EB&color=fff&size=256';">
+                    <label for="photoUploadInput" style="cursor:pointer;display:inline-block;">
+                        <img src="{{ $photo }}" alt="{{ $fullName }}" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode(trim(($r->first_name ?? '') . ' ' . ($r->father_name ?? ''))) }}&background=2563EB&color=fff&size=256';">
+                    </label>
+                    <input id="photoUploadInput" type="file" wire:model="photoUpload" accept="image/*" style="display:none;">
+                    <div wire:loading wire:target="photoUpload" style="font-size:12px;color:#2563EB;">Uploading...</div>
+                    @error('photoUpload') <div style="font-size:12px;color:#dc2626;">{{ $message }}</div> @enderror
                     <div class="ep-name">{{ $fullName }}</div>
                     <div class="ep-muted">{{ $r->email ?? '-' }}</div>
+                    <div style="font-size:11px;color:#64748b;">Click photo to upload</div>
                 </div>
                 <div class="ep-meta">
                     <div class="ep-meta-row"><span class="ep-meta-k">Domain</span><span class="ep-meta-v">{{ $r->domain ?: '-' }}</span></div>

@@ -11,11 +11,14 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Pages\ViewRecord;
+use Livewire\WithFileUploads;
 class ViewUser extends ViewRecord
-{    protected static ?string $title = 'Employee Profile';
+{
+    use WithFileUploads;    protected static ?string $title = 'Employee Profile';
     protected static string $resource = UserResource::class;
     protected string $view = 'filament.resources.users.pages.view-user';
 
+    public $photoUpload;
     public $credential_email;
     public $generated_password = null;
 
@@ -37,6 +40,19 @@ class ViewUser extends ViewRecord
         $this->assignment_effective_date = optional($r->effective_date)->format('Y-m-d');
         $this->assignment_assigned_by = $r->assigned_by ?: auth()->id();
         $this->credential_email = $r->email;
+    }
+
+    public function updatedPhotoUpload(): void
+    {
+        $this->validate([
+            'photoUpload' => 'image|max:2048',
+        ]);
+
+        $path = $this->photoUpload->store('employee-photos', 'public');
+        $this->record->update(['photo' => $path]);
+        $this->photoUpload = null;
+        \App\Filament\Support\Notify::done('Photo updated', 'Employee photo updated.');
+        $this->record->refresh();
     }
 
     public function saveCredential(): void
