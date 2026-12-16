@@ -291,7 +291,7 @@
             max-width: 540px;
             border-radius: 20px;
             border: 1px solid #bfdbfe;
-            box-shadow: 0 20px 50px rgba(37,99,235,.18), 0 8px 24px rgba(2,62,138,.12), 0 2px 8px rgba(37,99,235,.10);
+            box-shadow: 0 24px 60px rgba(37,99,235,.28), 0 10px 28px rgba(2,62,138,.18), 0 4px 12px rgba(37,99,235,.14);
             padding: 36px 34px 28px;
             background: #FFFFFF;
             position: relative;
