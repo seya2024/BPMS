@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'group_id',
         'status',
+        'leave_status',
         'is_active',
         'is_locked',
         'must_change_password',
@@ -272,21 +273,25 @@ class User extends Authenticatable implements FilamentUser
     // Scopes
     public function scopeActive($query)
     {
-        return $query->where('is_active', true)->where('status', 'active');
+        return $query->where('is_active', true)->where('status',
+        'leave_status', 'active');
     }
 
     public function scopePending($query)
     {
-        return $query->where('status', 'pending');
+        return $query->where('status',
+        'leave_status', 'pending');
     }
 
     public function scopeLocked($query)
     {
-        return $query->where('is_locked', true)->orWhere('status', 'locked');
+        return $query->where('is_locked', true)->orWhere('status',
+        'leave_status', 'locked');
     }
 
     public function scopeInactive($query)
     {
-        return $query->where('is_active', false)->orWhere('status', 'inactive');
+        return $query->where('is_active', false)->orWhere('status',
+        'leave_status', 'inactive');
     }
 }

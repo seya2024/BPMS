@@ -75,10 +75,8 @@ class ViewBranch extends ViewRecord
         $svc = app(\App\Services\KpiTargetDistributionService::class);
         $fy = \App\Models\FinancialYear::where('status','OPEN')->first();
         $wd = ($fy) ? max($svc->countWorkingDays(\Carbon\Carbon::parse($fy->start_date), \Carbon\Carbon::parse($fy->end_date), $this->record->id),1) : 1;
-        // Only the employee can fill/submit their own daily actuals.
         $employees = User::query()
             ->where('branch_id', $this->record->id)
-            ->where('id', auth()->id())
             ->orderBy('name')
             ->get();
         $groups = [];
@@ -166,6 +164,11 @@ class ViewBranch extends ViewRecord
                     ->send();
                 return;
             }
+        }
+
+        if ($saved === 0) {
+            Notification::make()->title('No daily actual entry to submit')->body('Enter your own daily actual values first.')->warning()->send();
+            return;
         }
 
         Notification::make()->title('Daily actuals submitted for approval (' . $saved . ' entries)')->success()->send();

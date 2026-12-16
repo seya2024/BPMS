@@ -94,12 +94,12 @@
                 </div>
             </div>
             <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                <th style="{{ $th }}">Name</th><th style="{{ $th }}">Position</th><th style="{{ $th }}">Immediate Supervisor</th><th style="{{ $th }}">Email</th><th style="{{ $th }}">Phone</th>
+                <th style="{{ $th }}">Name</th><th style="{{ $th }}">Position</th><th style="{{ $th }}">Immediate Supervisor</th><th style="{{ $th }}">Email</th><th style="{{ $th }}">Phone</th><th style="{{ $th }}">Leave Status</th>
             </tr></thead><tbody>
             @forelse($this->getEmployees() as $employee)
-                <tr style="border-top:1px solid #eef2f7;"><td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $employee->name }}</td><td style="{{ $td }}"><span style="display:inline-flex;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;">{{ $employee->jobPosition?->name ?? $employee->job_title ?? '-' }}</span></td><td style="{{ $td }}">{{ $employee->supervisor?->name ?? '-' }}</td><td style="{{ $td }}">{{ $employee->email }}</td><td style="{{ $td }}">{{ $employee->phone ?? '-' }}</td></tr>
+                <tr style="border-top:1px solid #eef2f7;"><td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $employee->name }}</td><td style="{{ $td }}"><span style="display:inline-flex;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;">{{ $employee->jobPosition?->name ?? $employee->job_title ?? '-' }}</span></td><td style="{{ $td }}">{{ $employee->supervisor?->name ?? '-' }}</td><td style="{{ $td }}">{{ $employee->email }}</td><td style="{{ $td }}">{{ $employee->phone ?? '-' }}</td><td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;background:{{ ($employee->leave_status ?? 'active') === 'on_leave' ? '#fffbeb' : '#ecfdf5' }};color:{{ ($employee->leave_status ?? 'active') === 'on_leave' ? '#b45309' : '#166534' }};border:1px solid {{ ($employee->leave_status ?? 'active') === 'on_leave' ? '#fde68a' : '#bbf7d0' }};">{{ ($employee->leave_status ?? 'active') === 'on_leave' ? 'On Leave' : 'Active' }}</span></td></tr>
             @empty
-                <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No employees found.</td></tr>
+                <tr><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No employees found.</td></tr>
             @endforelse
             </tbody></table></div>
         </div>
@@ -342,7 +342,11 @@
                                 <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row['kpi_name'] }}</td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$row['daily_target'], 4) }}</td>
                                 <td style="{{ $td }}">
-                                    <input type="number" step="any" wire:model.defer="dailyActualInputs.{{ $row['key'] }}" placeholder="Enter actual" style="width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
+                                    @if((int) $group['employee_id'] === (int) auth()->id())
+                                        <input type="number" step="any" wire:model.defer="dailyActualInputs.{{ $row['key'] }}" placeholder="Enter actual" style="width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
+                                    @else
+                                        <input type="number" value="{{ $dailyActualInputs[$row['key']] ?? '' }}" disabled placeholder="-" style="width:160px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:#f9fafb;color:#6b7280;" />
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
