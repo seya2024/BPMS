@@ -95,6 +95,12 @@ class UsersTable
                     ->sortable(),
             ])
             ->defaultSort('first_name', 'asc')
+            ->groups([
+                \Filament\Tables\Grouping\Group::make('district.name')
+                    ->label('District')
+                    ->collapsible(),
+            ])
+            ->defaultGroup('district.name')
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
