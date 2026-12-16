@@ -19,7 +19,6 @@ class ListDistricts extends ListRecords
     public string $viewMode = 'grid';
     public string $classification = 'all';
 
-    protected $queryString = ['viewMode', 'classification'];
 
     public function editDistrictAction(): Action
     {
