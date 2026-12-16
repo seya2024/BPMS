@@ -353,21 +353,33 @@
                                 <td style="{{ $td }}" colspan="2"><span style="font-size:12px;color:#64748b;">Submitted report</span></td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->overall_score !== null ? number_format((float)$report->overall_score,2).'%' : '-' }}</td>
                                 <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11px;font-weight:700;">{{ $statusLabel }}</span></td>
-                                <td style="{{ $td }}">
-                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                        <button type="button" wire:click="mountAction('approvePendingReport', { id: {{ $report->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #86efac;background:#ecfdf5;color:#166534;font-size:11px;font-weight:700;cursor:pointer;">Approve</button>
-                                        <button type="button" wire:click="mountAction('rejectPendingReport', { id: {{ $report->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Reject</button>
-                                    </div>
-                                </td>
+                                <td style="{{ $td }}"><span style="font-size:11px;color:#64748b;">Approve per KPI below</span></td>
                             </tr>
                             @foreach($report->items as $item)
+                                @php
+                                    $itemStatus = $item->status ?? 'pending_supervisor';
+                                    $itemBadge = match($itemStatus) {
+                                        'approved' => ['Approved', '#ecfdf5', '#166534', '#bbf7d0'],
+                                        'rejected' => ['Rejected', '#fef2f2', '#b91c1c', '#fecaca'],
+                                        default => ['Pending', '#fffbeb', '#b45309', '#fde68a'],
+                                    };
+                                @endphp
                                 <tr x-show="openPendingGroups['{{ $pKey }}']" style="border-top:1px solid #f1f5f9;">
                                     <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $item->kpi?->name ?? '-' }}</td>
                                     <td style="{{ $td }}">{{ number_format((float) $item->target_value, 2) }}</td>
                                     <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->actual_value, 2) }}</td>
                                     <td style="{{ $td }}">{{ $item->achievement_percent !== null ? number_format((float)$item->achievement_percent,1).'%' : '-' }}</td>
-                                    <td style="{{ $td }}"></td>
-                                    <td style="{{ $td }}"></td>
+                                    <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:{{ $itemBadge[1] }};color:{{ $itemBadge[2] }};border:1px solid {{ $itemBadge[3] }};font-size:11px;font-weight:700;">{{ $itemBadge[0] }}</span></td>
+                                    <td style="{{ $td }}">
+                                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                            @if((int) ($report->supervisor_id ?? 0) === (int) auth()->id())
+                                                <button type="button" wire:click="mountAction('approvePendingItem', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #86efac;background:#ecfdf5;color:#166534;font-size:11px;font-weight:700;cursor:pointer;">Approve</button>
+                                                <button type="button" wire:click="mountAction('rejectPendingItem', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Reject</button>
+                                            @else
+                                                <span style="font-size:11px;color:#64748b;">Only Immediate Supervisor</span>
+                                            @endif
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         @endforeach

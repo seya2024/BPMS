@@ -9,7 +9,7 @@ class DailyPerformanceItem extends Model
 {
     protected $fillable = [
         'daily_performance_report_id','employee_kpi_assignment_id','kpi_id',
-        'target_value','actual_value','achievement_percent','weighted_score','transaction_reference','remarks'
+        'target_value','actual_value','achievement_percent','weighted_score','transaction_reference','remarks','status','approved_by','approved_at','approval_comment'
     ];
 
     protected function casts(): array
@@ -19,6 +19,7 @@ class DailyPerformanceItem extends Model
             'actual_value' => 'decimal:2',
             'achievement_percent' => 'decimal:2',
             'weighted_score' => 'decimal:2',
+            'approved_at' => 'datetime',
         ];
     }
 

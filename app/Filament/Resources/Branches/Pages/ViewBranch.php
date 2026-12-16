@@ -1209,6 +1209,90 @@ class ViewBranch extends ViewRecord
             ->groupBy('employee_id');
     }
 
+    public function approvePendingItemAction(): Action
+    {
+        return Action::make('approvePendingItem')
+            ->label('Approve')
+            ->color('success')
+            ->requiresConfirmation()
+            ->form([
+                TextInput::make('comments')->label('Comments')->maxLength(500),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                $item = \App\Models\DailyPerformanceItem::with('report')->findOrFail($arguments['id'] ?? null);
+                $report = $item->report;
+                if (!$report) return;
+                if ($report->business_date?->toDateString() !== now()->toDateString()) {
+                    Notification::make()->title('Approval allowed only for current date')->danger()->send();
+                    return;
+                }
+                $user = auth()->user();
+                if ((int) ($report->supervisor_id ?? 0) !== (int) $user->id) {
+                    Notification::make()->title('Only Immediate Supervisor can approve')->danger()->send();
+                    return;
+                }
+                if ($item->status === 'approved') {
+                    Notification::make()->title('Already approved')->warning()->send();
+                    return;
+                }
+                $item->update([
+                    'status' => 'approved',
+                    'approved_by' => $user->id,
+                    'approved_at' => now(),
+                    'approval_comment' => $data['comments'] ?? null,
+                ]);
+                $this->syncReportStatusFromItems($report);
+                Notification::make()->title('KPI actual approved')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
+    public function rejectPendingItemAction(): Action
+    {
+        return Action::make('rejectPendingItem')
+            ->label('Reject')
+            ->color('danger')
+            ->requiresConfirmation()
+            ->form([
+                TextInput::make('comments')->label('Rejection Reason')->required()->maxLength(500),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                $item = \App\Models\DailyPerformanceItem::with('report')->findOrFail($arguments['id'] ?? null);
+                $report = $item->report;
+                if (!$report) return;
+                if ($report->business_date?->toDateString() !== now()->toDateString()) {
+                    Notification::make()->title('Rejection allowed only for current date')->danger()->send();
+                    return;
+                }
+                $user = auth()->user();
+                if ((int) ($report->supervisor_id ?? 0) !== (int) $user->id) {
+                    Notification::make()->title('Only Immediate Supervisor can reject')->danger()->send();
+                    return;
+                }
+                $item->update([
+                    'status' => 'rejected',
+                    'approved_by' => $user->id,
+                    'approved_at' => now(),
+                    'approval_comment' => $data['comments'] ?? null,
+                ]);
+                $this->syncReportStatusFromItems($report);
+                Notification::make()->title('KPI actual rejected')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
+    protected function syncReportStatusFromItems(\App\Models\DailyPerformanceReport $report): void
+    {
+        $statuses = $report->items()->pluck('status');
+        if ($statuses->count() > 0 && $statuses->every(fn($s) => $s === 'approved')) {
+            $report->update(['status' => 'pending_district']); // moves up after supervisor item approvals
+        } elseif ($statuses->contains('rejected')) {
+            $report->update(['status' => 'rejected_by_supervisor']);
+        } else {
+            $report->update(['status' => 'pending_supervisor']);
+        }
+    }
+
     public function approvePendingReportAction(): Action
     {
         return Action::make('approvePendingReport')
