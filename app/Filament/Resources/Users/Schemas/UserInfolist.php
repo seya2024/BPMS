@@ -15,12 +15,25 @@ class UserInfolist
     {
         return $schema
             ->components([
-                Section::make('User Information')
+                Section::make('Employee Information')
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                TextEntry::make('name')
-                                    ->label('Full Name'),
+                                TextEntry::make('domain')
+                                    ->label('Domain')
+                                    ->placeholder('-'),
+
+                                TextEntry::make('first_name')
+                                    ->label('First Name')
+                                    ->placeholder('-'),
+
+                                TextEntry::make('father_name')
+                                    ->label('Father Name')
+                                    ->placeholder('-'),
+
+                                TextEntry::make('last_name')
+                                    ->label('Last Name')
+                                    ->placeholder('-'),
 
                                 TextEntry::make('email')
                                     ->label('Email Address'),

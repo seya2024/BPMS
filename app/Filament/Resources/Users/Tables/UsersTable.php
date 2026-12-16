@@ -22,7 +22,24 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('domain')
+                    ->label('Domain')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+
+                TextColumn::make('first_name')
+                    ->label('First Name')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('father_name')
+                    ->label('Father Name')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('last_name')
+                    ->label('Last Name')
                     ->searchable()
                     ->sortable(),
 
@@ -111,7 +128,7 @@ class UsersTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('name','asc')
+            ->defaultSort('first_name','asc')
             ->filters([
                 SelectFilter::make('group_id')
                     ->label('Group')
@@ -165,8 +182,8 @@ class UsersTable
                         ->action(function ($records): void {
                             $records->each->update(['is_active' => false, 'status' => 'inactive']);
                             Notify::done(
-            'Users deactivated',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            'Employees deactivated',
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' deactivated. Their data is kept and the accounts can be reactivated.'
         );
                         }),
@@ -180,8 +197,8 @@ class UsersTable
                         ->action(function ($records): void {
                             $records->each->update(['is_locked' => true, 'status' => 'locked', 'locked_at' => now()]);
                             Notify::done(
-            'Users locked',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user is', 'users are')
+            'Employees locked',
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee is', 'employees are')
                 . ' now locked out until an administrator unlocks them.'
         );
                         }),
@@ -195,8 +212,8 @@ class UsersTable
                         ->action(function ($records): void {
                             $records->each->update(['is_locked' => false, 'status' => 'active', 'failed_login_attempts' => 0]);
                             Notify::done(
-            'Users unlocked',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            'Employees unlocked',
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' can sign in again. Failed sign-in attempts were reset to zero.'
         );
                         }),
@@ -226,7 +243,7 @@ class UsersTable
                             Notify::done(
             'Passwords reset',
             'A new password was set for ' . $records->count() . ' '
-                . Notify::plural($records->count(), 'user', 'users') . '. Share them securely.'
+                . Notify::plural($records->count(), 'employee', 'employees') . '. Share them securely.'
         );
                         }),
 
@@ -240,7 +257,7 @@ class UsersTable
                             $records->each->update(['must_change_password' => true]);
                             Notify::done(
             'Password change required',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' will be asked to set a new password at their next sign-in.'
         );
                         }),
@@ -262,7 +279,7 @@ class UsersTable
                             Notify::done(
             'Role assigned',
             'The ' . $data['role'] . ' role was assigned to ' . $records->count() . ' '
-                . Notify::plural($records->count(), 'user', 'users') . '. Permissions apply immediately.'
+                . Notify::plural($records->count(), 'employee', 'employees') . '. Permissions apply immediately.'
         );
                         }),
 
@@ -283,7 +300,7 @@ class UsersTable
                             Notify::declined(
             'Role removed',
             'The ' . $data['role'] . ' role was removed from ' . $records->count() . ' '
-                . Notify::plural($records->count(), 'user', 'users') . '.'
+                . Notify::plural($records->count(), 'employee', 'employees') . '.'
         );
                         }),
 
@@ -313,7 +330,7 @@ class UsersTable
                             }
                             Notify::done(
             'Branch assigned',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' assigned to the selected branch.'
         );
                         }),
@@ -334,7 +351,7 @@ class UsersTable
                             $records->each->update(['district_id' => $data['district_id']]);
                             Notify::done(
             'District assigned',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' assigned to the selected district.'
         );
                         }),
@@ -357,7 +374,7 @@ class UsersTable
                             }
                             Notify::done(
             'Added to group',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' added to the selected group.'
         );
                         }),
@@ -380,7 +397,7 @@ class UsersTable
                             }
                             Notify::declined(
             'Removed from group',
-            $records->count() . ' ' . Notify::plural($records->count(), 'user', 'users')
+            $records->count() . ' ' . Notify::plural($records->count(), 'employee', 'employees')
                 . ' removed from the selected group.'
         );
                         }),
@@ -398,7 +415,7 @@ class UsersTable
                             Notify::done(
             'Sessions revoked',
             'Active sessions were ended for ' . $records->count() . ' '
-                . Notify::plural($records->count(), 'user', 'users') . '. They will need to sign in again.'
+                . Notify::plural($records->count(), 'employee', 'employees') . '. They will need to sign in again.'
         );
                         }),
 

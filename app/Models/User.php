@@ -26,6 +26,10 @@ class User extends Authenticatable implements FilamentUser
 
     protected $fillable = [
         'name',
+        'domain',
+        'first_name',
+        'father_name',
+        'last_name',
         'email',
         'password',
         'group_id',
@@ -59,6 +63,21 @@ class User extends Authenticatable implements FilamentUser
         'remember_token',
         'mfa_secret',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $user): void {
+            $parts = array_filter([
+                trim((string) $user->first_name),
+                trim((string) $user->father_name),
+                trim((string) $user->last_name),
+            ], fn ($v) => $v !== '');
+
+            if (!empty($parts)) {
+                $user->name = implode(' ', $parts);
+            }
+        });
+    }
 
     protected function casts(): array
     {

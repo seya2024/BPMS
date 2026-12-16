@@ -24,8 +24,22 @@ class UserForm
                         ->schema([
                             Grid::make(2)
                                 ->schema([
-                                    TextInput::make('name')
+                                    TextInput::make('domain')
+                                        ->label('Domain')
+                                        ->maxLength(255),
+
+                                    TextInput::make('first_name')
+                                        ->label('First Name')
                                         ->required()
+                                        ->maxLength(255),
+
+                                    TextInput::make('father_name')
+                                        ->label('Father Name')
+                                        ->required()
+                                        ->maxLength(255),
+
+                                    TextInput::make('last_name')
+                                        ->label('Last Name')
                                         ->maxLength(255),
 
                                     TextInput::make('email')
