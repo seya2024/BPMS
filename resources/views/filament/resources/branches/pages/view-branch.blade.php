@@ -25,9 +25,9 @@
             </div>
         </div>
 
-        <div style="display:inline-flex;gap:6px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:14px;padding:6px;">
+        <div style="display:inline-flex;gap:12px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:14px;padding:8px;">
             @foreach(['employees' => ['Employees','heroicon-o-users'], 'kpis' => ['KPI Targets','heroicon-o-flag'], 'achievements' => ['Achievements','heroicon-o-chart-bar'], 'subbranches' => ['Sub-Branches','heroicon-o-building-storefront']] as $key => $meta)
-                <button type="button" @click="tab='{{ $key }}'" :style="tab==='{{ $key }}' ? 'background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;' : 'background:transparent;color:#64748b;border:1px solid transparent;'" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
+                <button type="button" @click="tab='{{ $key }}'" :style="tab==='{{ $key }}' ? 'background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #2563eb;' : 'background:transparent;color:#64748b;border:1px solid #cbd5e1;'" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
                     <x-filament::icon :icon="$meta[1]" class="h-4 w-4" /> {{ $meta[0] }}
                 </button>
             @endforeach
