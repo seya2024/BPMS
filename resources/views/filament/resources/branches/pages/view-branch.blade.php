@@ -111,7 +111,7 @@
                 </button>
             </div>
             <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Progress</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th>
+                <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Progress</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
             </tr></thead><tbody>
             @forelse($this->getKpiTargets() as $item)
                 @php
@@ -132,9 +132,23 @@
                     </td>
                     <td style="{{ $td }};white-space:nowrap;">{{ optional($item->period_start)->format('Y-m-d') ?? $item->period_start }} - {{ optional($item->period_end)->format('Y-m-d') ?? $item->period_end }}</td>
                     <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">{{ $item->status ?? '-' }}</span></td>
+                    <td style="{{ $td }}">
+                        @if(!empty($item->id))
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button type="button" wire:click="mountAction('editKpiAssignment', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;">
+                                    <x-filament::icon icon="heroicon-o-pencil-square" class="h-3.5 w-3.5" /> Edit
+                                </button>
+                                <button type="button" wire:click="mountAction('removeKpiAssignment', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;">
+                                    <x-filament::icon icon="heroicon-o-trash" class="h-3.5 w-3.5" /> Remove
+                                </button>
+                            </div>
+                        @else
+                            <span style="color:#94a3b8;font-size:12px;">-</span>
+                        @endif
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No branch KPI targets found.</td></tr>
+                <tr><td colspan="7" style="padding:30px;text-align:center;color:#64748b;">No branch KPI targets found.</td></tr>
             @endforelse
             </tbody></table></div>
         </div>

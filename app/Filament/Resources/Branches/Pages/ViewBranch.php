@@ -314,6 +314,72 @@ class ViewBranch extends ViewRecord
             });
     }
 
+    public function editKpiAssignmentAction(): Action
+    {
+        return Action::make('editKpiAssignment')
+            ->label('Edit KPI')
+            ->icon('heroicon-o-pencil-square')
+            ->color('gray')
+            ->modalWidth('lg')
+            ->fillForm(function (array $arguments): array {
+                $allocation = \App\Models\KpiAllocation::query()
+                    ->where('branch_id', $this->record->id)
+                    ->find($arguments['id'] ?? null);
+
+                return [
+                    'target_value' => $allocation?->target_value,
+                    'weight_percent' => $allocation?->weight_percent ?? 0,
+                    'status' => $allocation?->status ?? 'active',
+                    'period_type' => $allocation?->period_type ?? 'yearly',
+                ];
+            })
+            ->form([
+                TextInput::make('target_value')->label('Target')->numeric()->minValue(0)->required(),
+                TextInput::make('weight_percent')->label('Weight %')->numeric()->minValue(0)->maxValue(100)->default(0),
+                Select::make('period_type')->label('Period Type')->options([
+                    'daily' => 'Daily','weekly' => 'Weekly','monthly' => 'Monthly','quarterly' => 'Quarterly','yearly' => 'Yearly',
+                ])->required(),
+                Select::make('status')->label('Status')->options([
+                    'active' => 'Active','inactive' => 'Inactive','draft' => 'Draft',
+                ])->required(),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                $allocation = \App\Models\KpiAllocation::query()
+                    ->where('branch_id', $this->record->id)
+                    ->findOrFail($arguments['id'] ?? null);
+
+                $allocation->update([
+                    'target_value' => $data['target_value'],
+                    'weight_percent' => $data['weight_percent'] ?? 0,
+                    'period_type' => $data['period_type'] ?? $allocation->period_type,
+                    'status' => $data['status'] ?? $allocation->status,
+                ]);
+
+                Notification::make()->title('KPI assignment updated')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
+    public function removeKpiAssignmentAction(): Action
+    {
+        return Action::make('removeKpiAssignment')
+            ->label('Remove KPI')
+            ->icon('heroicon-o-trash')
+            ->color('danger')
+            ->requiresConfirmation()
+            ->modalDescription('Remove this KPI assignment from the branch? This does not delete performance reports.')
+            ->action(function (array $arguments): void {
+                $allocation = \App\Models\KpiAllocation::query()
+                    ->where('branch_id', $this->record->id)
+                    ->findOrFail($arguments['id'] ?? null);
+
+                $allocation->delete();
+
+                Notification::make()->title('KPI assignment removed')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
     public function getKpiTargets()
     {
         $allocations = \App\Models\KpiAllocation::query()
@@ -340,6 +406,7 @@ class ViewBranch extends ViewRecord
                         ->sum('actual_value');
                     $target = (float) $group->sum('target_value');
                     return (object) [
+                        'id' => null,
                         'kpi_name' => $first->kpi?->name ?? '-',
                         'target_value' => $target,
                         'actual_value' => (float) $actual,
@@ -363,6 +430,8 @@ class ViewBranch extends ViewRecord
 
             $target = (float) $a->target_value;
             return (object) [
+                'id' => $a->id,
+                'kpi_id' => $a->kpi_id,
                 'kpi_name' => $a->kpi?->name ?? '-',
                 'target_value' => $target,
                 'actual_value' => (float) $actual,
