@@ -16,6 +16,10 @@ class ViewUser extends ViewRecord
     protected static string $resource = UserResource::class;
     protected string $view = 'filament.resources.users.pages.view-user';
 
+    public $credential_email;
+    public $credential_password;
+    public $credential_password_confirmation;
+
     public $assignment_district_id;
     public $assignment_branch_id;
     public $assignment_grade;
@@ -33,6 +37,28 @@ class ViewUser extends ViewRecord
         $this->assignment_position_id = $r->job_position_id;
         $this->assignment_effective_date = optional($r->effective_date)->format('Y-m-d');
         $this->assignment_assigned_by = $r->assigned_by ?: auth()->id();
+        $this->credential_email = $r->email;
+    }
+
+    public function saveCredential(): void
+    {
+        $data = $this->validate([
+            'credential_email' => 'required|email|max:255|unique:users,email,' . $this->record->id,
+            'credential_password' => 'nullable|min:8|same:credential_password_confirmation',
+            'credential_password_confirmation' => 'nullable',
+        ]);
+
+        $payload = ['email' => $data['credential_email']];
+        if (!empty($data['credential_password'])) {
+            $payload['password'] = $data['credential_password']; // hashed by model cast
+            $payload['must_change_password'] = true;
+        }
+
+        $this->record->update($payload);
+        $this->credential_password = null;
+        $this->credential_password_confirmation = null;
+        \App\Filament\Support\Notify::done('Credential saved', 'Account credential updated for ' . ($this->record->name ?? 'employee') . '.');
+        $this->record->refresh();
     }
 
     public function updatedAssignmentDistrictId($value): void

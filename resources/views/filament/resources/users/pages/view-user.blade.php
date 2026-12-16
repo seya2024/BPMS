@@ -274,7 +274,7 @@
                 <div x-show="tab === 'credential'" x-cloak>
                     <div class="ep-section-title">Credential</div>
                     <div class="ep-section-sub">Login and credential information.</div>
-                    <div class="ep-fields">
+                    <div class="ep-fields" style="margin-bottom:20px;">
                         <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Email Address</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Password</div><div class="ep-field-v">{{ $r->password ? 'Set' : 'Not Set' }}</div></div>
@@ -282,6 +282,31 @@
                         <div class="ep-field"><div class="ep-field-k">Last Login</div><div class="ep-field-v">{{ $r->last_login_at ? \Illuminate\Support\Carbon::parse($r->last_login_at)->format('M d, Y H:i') : 'Never' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">MFA</div><div class="ep-field-v">{{ $r->mfa_enabled ? 'Enabled' : 'Disabled' }}</div></div>
                     </div>
+
+                    <hr class="ep-divider">
+                    <div class="ep-section-title" style="font-size:.95rem;">Create / Update Account</div>
+                    <div class="ep-section-sub">Set login email and password for this employee.</div>
+                    <form wire:submit.prevent="saveCredential">
+                        <div class="ep-fields">
+                            <div class="ep-field">
+                                <div class="ep-field-k">Email Address</div>
+                                <input type="email" wire:model="credential_email" placeholder="Enter email" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                @error('credential_email') <div style="margin-top:6px;font-size:12px;color:#dc2626;">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Password</div>
+                                <input type="password" wire:model="credential_password" placeholder="Enter password" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                @error('credential_password') <div style="margin-top:6px;font-size:12px;color:#dc2626;">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Confirm Password</div>
+                                <input type="password" wire:model="credential_password_confirmation" placeholder="Confirm password" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <button type="submit" style="padding:10px 16px;border-radius:10px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Create / Update Account</button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </div>
