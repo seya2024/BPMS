@@ -10,6 +10,9 @@
             'pending' => ['#fffbeb','#b45309'],
             default => ['#f1f5f9','#475569'],
         };
+        $assignments = \App\Models\EmployeeKpiAssignment::query()->where('employee_id', $r->id)->with('kpi')->latest('id')->limit(20)->get();
+        $reportsCount = \App\Models\DailyPerformanceReport::query()->where('employee_id', $r->id)->count();
+        $approvedCount = \App\Models\DailyPerformanceReport::query()->where('employee_id', $r->id)->where('status','final_approved')->count();
     @endphp
 
     <style>
@@ -32,18 +35,23 @@
         .ep-main { padding:24px; min-width:0; }
         .ep-section-title { font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:4px; }
         .ep-section-sub { color:#64748b; font-size:.875rem; margin-bottom:18px; }
-        .ep-fields { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+        .ep-fields { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; }
         .ep-field { padding:14px 16px; background:#f8fbff; border:1px solid #e6eef8; border-radius:14px; }
         .ep-field-k { font-size:12px; font-weight:700; color:#64748b; margin-bottom:6px; text-transform:uppercase; letter-spacing:.02em; }
         .ep-field-v { font-size:14px; font-weight:600; color:#0f172a; word-break:break-word; }
         .ep-divider { margin:24px 0 18px; border:0; border-top:1px solid #e6eef8; }
+        .ep-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .ep-table th { text-align:left; padding:10px 12px; background:#f8fafc; border-bottom:1px solid #e5e7eb; color:#64748b; font-weight:700; }
+        .ep-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; color:#0f172a; }
         .dark .ep-card { background: linear-gradient(180deg, rgb(24 24 27) 0%, rgb(20 20 23) 100%) !important; border-color: rgba(63,63,70,.9); border-top-color: #2563EB; color: #e4e4e7; }
         .dark .ep-name, .dark .ep-meta-v, .dark .ep-section-title, .dark .ep-field-v { color: #f8fafc; }
         .dark .ep-muted, .dark .ep-meta-k, .dark .ep-section-sub, .dark .ep-field-k { color: #a1a1aa; }
         .dark .ep-field { background: rgb(39 39 42); border-color: rgba(63,63,70,.9); }
         .dark .ep-divider { border-top-color: rgba(63,63,70,.9); }
+        .dark .ep-table th { background: rgb(39 39 42); color:#a1a1aa; border-bottom-color: rgba(63,63,70,.9); }
+        .dark .ep-table td { color:#f8fafc; border-bottom-color: rgba(63,63,70,.5); }
         @media (max-width: 1024px) { .ep-grid { grid-template-columns: 1fr; } .ep-side{position:static;} }
-        @media (max-width: 640px) { .ep-fields { grid-template-columns: 1fr; } .ep-main, .ep-side { padding:16px; } }
+        @media (max-width: 900px) { .ep-fields { grid-template-columns: repeat(2, minmax(0,1fr)); } } @media (max-width: 640px) { .ep-fields { grid-template-columns: 1fr; } .ep-main, .ep-side { padding:16px; } }
     </style>
 
     <div class="ep-wrap" x-data="{ tab: 'profile' }">
@@ -64,6 +72,8 @@
             <section class="ep-card ep-main">
                 <x-filament::tabs label="Profile sections">
                     <x-filament::tabs.item alpine-active="tab === 'profile'" icon="heroicon-o-user" x-on:click="tab = 'profile'">Profile</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'assignment'" icon="heroicon-o-briefcase" x-on:click="tab = 'assignment'">Assignment</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'performance'" icon="heroicon-o-chart-bar" x-on:click="tab = 'performance'">Performance</x-filament::tabs.item>
                 </x-filament::tabs>
                 <div style="height:18px"></div>
 
@@ -106,6 +116,56 @@
                     <div class="ep-fields">
                         <div class="ep-field"><div class="ep-field-k">Status</div><div class="ep-field-v">{{ ucfirst($status) }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Active</div><div class="ep-field-v">{{ $r->is_active ? 'Yes' : 'No' }}</div></div>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'assignment'" x-cloak>
+                    <div class="ep-section-title">Assignment</div>
+                    <div class="ep-section-sub">Organizational and role assignment.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">Working Unit</div><div class="ep-field-v">{{ $r->working_unit_type ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Branch</div><div class="ep-field-v">{{ $r->primaryBranch?->name ?? $r->branch?->name ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">District</div><div class="ep-field-v">{{ $r->district?->name ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Outlet / Sub-Branch</div><div class="ep-field-v">{{ $r->outlet?->name ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Job Position</div><div class="ep-field-v">{{ $r->jobPosition?->name ?? $r->job_title ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Department</div><div class="ep-field-v">{{ $r->departmentModel?->name ?? $r->department ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Immediate Supervisor</div><div class="ep-field-v">{{ $r->supervisor?->name ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Primary Group</div><div class="ep-field-v">{{ $r->group?->name ?? '-' }}</div></div>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'performance'" x-cloak>
+                    <div class="ep-section-title">Performance</div>
+                    <div class="ep-section-sub">KPI assignments and performance summary.</div>
+                    <div class="ep-fields" style="margin-bottom:18px;">
+                        <div class="ep-field"><div class="ep-field-k">KPI Assignments</div><div class="ep-field-v">{{ $assignments->count() }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Daily Reports</div><div class="ep-field-v">{{ $reportsCount }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Approved Reports</div><div class="ep-field-v">{{ $approvedCount }}</div></div>
+                    </div>
+
+                    <div style="overflow:auto;">
+                        <table class="ep-table">
+                            <thead>
+                                <tr>
+                                    <th>KPI</th>
+                                    <th>Target</th>
+                                    <th>Period Start</th>
+                                    <th>Period End</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($assignments as $a)
+                                    <tr>
+                                        <td>{{ $a->kpi?->name ?? '-' }}</td>
+                                        <td>{{ $a->target_value ?? '-' }}</td>
+                                        <td>{{ $a->period_start ? \Illuminate\Support\Carbon::parse($a->period_start)->format('M d, Y') : '-' }}</td>
+                                        <td>{{ $a->period_end ? \Illuminate\Support\Carbon::parse($a->period_end)->format('M d, Y') : '-' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" style="padding:18px;color:#64748b;text-align:center;">No KPI assignments found.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
