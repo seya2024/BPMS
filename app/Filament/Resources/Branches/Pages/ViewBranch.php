@@ -595,10 +595,18 @@ class ViewBranch extends ViewRecord
     protected function makeDerivedRow($yearly, string $periodType, \Carbon\Carbon $start, \Carbon\Carbon $end, float $target, string $label): object
     {
         $actual = $this->sumActual($yearly->kpi_id, $start->toDateString(), $end->toDateString());
+        $group = $label;
+        if ($periodType === 'monthly') {
+            $group = $start->format('F Y');
+        } elseif ($periodType === 'weekly') {
+            $group = $start->format('F Y');
+        }
         return (object) [
             'id' => null,
             'kpi_id' => $yearly->kpi_id,
-            'kpi_name' => ($yearly->kpi?->name ?? '-') . ' (' . $label . ')',
+            'kpi_name' => ($yearly->kpi?->name ?? '-'),
+            'period_label' => $label,
+            'group_label' => $group,
             'target_value' => $target,
             'actual_value' => (float) $actual,
             'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
