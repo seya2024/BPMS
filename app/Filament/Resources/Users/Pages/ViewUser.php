@@ -123,6 +123,18 @@ class ViewUser extends ViewRecord
         }
     }
 
+    public function editAssignment(int $id): void
+    {
+        $a = \App\Models\EmployeeAssignment::where('user_id', $this->record->id)->findOrFail($id);
+        $this->assignment_district_id = $a->district_id;
+        $this->assignment_branch_id = $a->branch_id;
+        $this->assignment_grade = $a->grade;
+        $this->assignment_position_id = $a->job_position_id;
+        $this->assignment_effective_date = optional($a->effective_date)->format('Y-m-d');
+        $this->assignment_assigned_by = $a->assigned_by ?: auth()->id();
+        \App\Filament\Support\Notify::done('Assignment loaded', 'You can edit and save this assignment.');
+    }
+
     public function saveAssignment(): void
     {
         $rules = [
@@ -152,9 +164,12 @@ class ViewUser extends ViewRecord
 
         $this->record->update($payload);
 
-        \App\Models\EmployeeAssignment::create([
-            'user_id' => $this->record->id,
-        ] + $payload);
+        $latest = \App\Models\EmployeeAssignment::where('user_id', $this->record->id)->latest('id')->first();
+        if ($latest) {
+            $latest->update($payload);
+        } else {
+            \App\Models\EmployeeAssignment::create(['user_id' => $this->record->id] + $payload);
+        }
 
         if (!empty($data['assignment_branch_id'])) {
             $this->record->branches()->syncWithoutDetaching([$data['assignment_branch_id'] => ['is_primary' => true]]);

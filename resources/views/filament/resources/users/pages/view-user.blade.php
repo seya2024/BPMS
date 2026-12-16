@@ -222,6 +222,7 @@
                                     <th>Position</th>
                                     <th>Effective Date</th>
                                     <th>Assigned By</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -234,9 +235,14 @@
                                         <td>{{ $h->jobPosition?->name ?? '-' }}</td>
                                         <td>{{ $h->effective_date ? \Illuminate\Support\Carbon::parse($h->effective_date)->format('M d, Y') : '-' }}</td>
                                         <td>{{ $h->assignedBy?->name ?? '-' }}</td>
+                                        <td>
+                                            @if($i === 0)
+                                                <button type="button" wire:click="editAssignment({{ $h->id }})" style="padding:6px 10px;border-radius:8px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">Edit</button>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="7" style="padding:18px;color:#64748b;text-align:center;">No assignment history found.</td></tr>
+                                    <tr><td colspan="8" style="padding:18px;color:#64748b;text-align:center;">No assignment history found.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
