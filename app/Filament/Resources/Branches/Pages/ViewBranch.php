@@ -600,9 +600,9 @@ class ViewBranch extends ViewRecord
                 $w++;
             }
 
-            // Daily (single derived daily target)
-            $days = max($start->diffInDays($end) + 1, 1);
-            $results->push($this->makeDerivedRow($a, 'daily', $start, $end, round($target / $days, 4), 'Daily'));
+            // Daily (single derived daily target, excluding Sundays and holidays if configured)
+            $days = $this->countWorkingDays($start, $end);
+            $results->push($this->makeDerivedRow($a, 'daily', $start, $end, round($target / max($days, 1), 4), 'Daily (excl. Sun/holidays)'));
         }
 
         // Fallback when no yearly allocations exist: show existing non-yearly/employee-based rows
@@ -663,6 +663,36 @@ class ViewBranch extends ViewRecord
             'period_type' => $periodType,
             'derived' => true,
         ];
+    }
+
+    protected function countWorkingDays(\Carbon\Carbon $start, \Carbon\Carbon $end): int
+    {
+        $days = 0;
+        $cursor = $start->copy();
+        $holidayDates = [];
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('holidays')) {
+                $holidayDates = \Illuminate\Support\Facades\DB::table('holidays')
+                    ->whereDate('date', '>=', $start->toDateString())
+                    ->whereDate('date', '<=', $end->toDateString())
+                    ->pluck('date')
+                    ->map(fn ($d) => \Carbon\Carbon::parse($d)->toDateString())
+                    ->all();
+            }
+        } catch (\Throwable $e) {
+            $holidayDates = [];
+        }
+
+        while ($cursor->lte($end)) {
+            $isSunday = $cursor->dayOfWeek === \Carbon\Carbon::SUNDAY;
+            $isHoliday = in_array($cursor->toDateString(), $holidayDates, true);
+            if (! $isSunday && ! $isHoliday) {
+                $days++;
+            }
+            $cursor->addDay();
+        }
+
+        return $days;
     }
 
     protected function sumActual($kpiId, $start, $end): float
