@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <div class="space-y-6" x-data="{ viewMode: @js($this->viewMode) }">
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:nowrap;">
             <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
                 Grid View
             </x-filament::button>

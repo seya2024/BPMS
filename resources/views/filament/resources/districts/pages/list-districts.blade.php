@@ -13,7 +13,7 @@
                     </x-filament::button>
                 @endforeach
             </div>
-            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;">
+            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;flex-wrap:nowrap;">
                 <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
                     Grid View
                 </x-filament::button>
