@@ -411,6 +411,13 @@
                         <span style="font-weight:800;color:#334155;">Immediate Supervisor:</span>
                         <span>{{ auth()->user()?->supervisor?->name ?? '-' }}</span>
                     </div>
+                    @php $dailyStatus = $this->getCurrentDailyReportStatus(); @endphp
+                    <div style="font-size:12px;color:#64748b;">
+                        <span style="font-weight:800;color:#334155;">Status:</span>
+                        <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:{{ $dailyStatus === 'final_approved' ? '#ecfdf5' : (($dailyStatus === 'rejected_by_supervisor' || $dailyStatus === 'rejected_by_district') ? '#fef2f2' : '#fffbeb') }};color:{{ $dailyStatus === 'final_approved' ? '#166534' : (($dailyStatus === 'rejected_by_supervisor' || $dailyStatus === 'rejected_by_district') ? '#b91c1c' : '#b45309') }};border:1px solid {{ $dailyStatus === 'final_approved' ? '#bbf7d0' : (($dailyStatus === 'rejected_by_supervisor' || $dailyStatus === 'rejected_by_district') ? '#fecaca' : '#fde68a') }};">
+                            {{ $dailyStatus ? str($dailyStatus)->replace('_',' ')->title() : 'Not Submitted' }}
+                        </span>
+                    </div>
                 </div>
             </div>
             <div style="overflow:auto;">
@@ -440,7 +447,12 @@
                                 <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row['kpi_name'] }}</td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$row['daily_target'], 4) }}</td>
                                 <td style="{{ $td }}">
-                                    @if((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id())
+                                    @php
+                                        $canEditActual = ((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id());
+                                        $rowStatus = $this->getCurrentDailyReportStatus();
+                                        $isLocked = $rowStatus === 'final_approved';
+                                    @endphp
+                                    @if($canEditActual && ! $isLocked)
                                         <input type="number" step="any" wire:model.defer="dailyActualInputs.{{ $row['key'] }}" placeholder="Enter actual" style="width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
                                     @else
                                         <input type="number" value="{{ $dailyActualInputs[$row['key']] ?? '' }}" disabled placeholder="-" style="width:160px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:#f9fafb;color:#6b7280;" />

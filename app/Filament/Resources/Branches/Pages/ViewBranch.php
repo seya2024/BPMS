@@ -78,6 +78,15 @@ class ViewBranch extends ViewRecord
         }
     }
 
+    public function getCurrentDailyReportStatus(): ?string
+    {
+        $date = $this->businessDate ?: now()->toDateString();
+        return \App\Models\DailyPerformanceReport::query()
+            ->where('employee_id', auth()->id())
+            ->whereDate('business_date', $date)
+            ->value('status');
+    }
+
     public function getDailyActualFormRows(): array
     {
         $date = $this->businessDate ?: now()->toDateString();
