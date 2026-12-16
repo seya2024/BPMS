@@ -1,13 +1,9 @@
 <x-filament-panels::page>
     <div class="space-y-6" x-data="{ viewMode: @js($this->viewMode) }">
         <div style="display:flex;justify-content:flex-end;">
-            <div style="display:inline-flex;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:12px;padding:4px;gap:4px;">
-                <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#fff;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.08);' : 'background:transparent;color:#6b7280;'" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-                    <x-filament::icon icon="heroicon-o-squares-2x2" class="h-4 w-4" /> Grid
-                </button>
-                <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#fff;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.08);' : 'background:transparent;color:#6b7280;'" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-                    <x-filament::icon icon="heroicon-o-list-bullet" class="h-4 w-4" /> List
-                </button>
+            <div style="display:inline-flex;border:1px solid #d1d5db;border-radius:10px;overflow:hidden;background:#fff;">
+                <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#111827;color:#fff;' : 'background:#fff;color:#374151;'" style="padding:8px 14px;border:0;border-right:1px solid #d1d5db;font-size:13px;font-weight:600;cursor:pointer;">Grid</button>
+                <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#111827;color:#fff;' : 'background:#fff;color:#374151;'" style="padding:8px 14px;border:0;font-size:13px;font-weight:600;cursor:pointer;">List</button>
             </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
