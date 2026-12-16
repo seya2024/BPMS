@@ -14,6 +14,7 @@ use Filament\Resources\Pages\ViewRecord;
 
 class ViewUser extends ViewRecord
 {
+    protected static ?string $title = 'Employee Profile';
     protected static string $resource = UserResource::class;
 
     protected function getHeaderActions(): array
@@ -30,7 +31,7 @@ class ViewUser extends ViewRecord
                 ->action(function (): void {
                     $this->record->update(['is_active' => true, 'status' => 'active']);
                     Notify::done(
-                        'User activated',
+                        'Employee activated',
                         $this->record->name . ' can now sign in and use the system.'
                     );
                 })
@@ -45,7 +46,7 @@ class ViewUser extends ViewRecord
                 ->action(function (): void {
                     $this->record->update(['is_active' => false, 'status' => 'inactive']);
                     Notify::done(
-                        'User deactivated',
+                        'Employee deactivated',
                         $this->record->name . ' can no longer sign in. Their data is kept and the account can be reactivated.'
                     );
                 })
@@ -60,7 +61,7 @@ class ViewUser extends ViewRecord
                 ->action(function (): void {
                     $this->record->update(['is_locked' => true, 'status' => 'locked', 'locked_at' => now()]);
                     Notify::done(
-                        'User locked',
+                        'Employee locked',
                         $this->record->name . ' is locked out until an administrator unlocks the account.'
                     );
                 })
@@ -75,7 +76,7 @@ class ViewUser extends ViewRecord
                 ->action(function (): void {
                     $this->record->update(['is_locked' => false, 'status' => 'active', 'failed_login_attempts' => 0]);
                     Notify::done(
-                        'User unlocked',
+                        'Employee unlocked',
                         $this->record->name . ' can sign in again. Failed sign-in attempts have been reset to zero.'
                     );
                 })
@@ -293,7 +294,7 @@ class ViewUser extends ViewRecord
                         'approved_at' => now(),
                     ]);
                     Notify::done(
-                        'User approved',
+                        'Employee approved',
                         $this->record->name . ' is now active and can sign in.'
                     );
                 })
@@ -311,7 +312,7 @@ class ViewUser extends ViewRecord
                     // carried out correctly, so this is an expected outcome rather
                     // than a system failure.
                     Notify::declined(
-                        'User rejected',
+                        'Employee rejected',
                         'The request from ' . $this->record->name . ' was declined. The account stays inactive until approved.'
                     );
                 })

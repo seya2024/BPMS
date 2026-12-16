@@ -26,7 +26,8 @@ class UserForm
                                 ->schema([
                                     TextInput::make('domain')
                                         ->label('Domain')
-                                        ->maxLength(255),
+                                        ->maxLength(255)
+                                        ->unique(ignoreRecord: true),
 
                                     TextInput::make('first_name')
                                         ->label('First Name')

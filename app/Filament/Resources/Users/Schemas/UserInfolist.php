@@ -22,7 +22,7 @@ class UserInfolist
                                 ImageEntry::make('photo')
                                     ->label('Photo')
                                     ->circular()
-                                    ->defaultImageUrl(null)
+                                    ->defaultImageUrl(fn ($record) => 'https://ui-avatars.com/api/?name=' . urlencode(trim(($record->first_name ?? '') . ' ' . ($record->father_name ?? ''))) . '&background=2563EB&color=fff')
                                     ->columnSpanFull(),
 
                                 TextEntry::make('domain')

@@ -21,7 +21,8 @@ class UsersTable
             ->columns([
                 ImageColumn::make('photo')
                     ->label('Photo')
-                    ->circular(),
+                    ->circular()
+                    ->defaultImageUrl(fn ($record) => 'https://ui-avatars.com/api/?name=' . urlencode(trim(($record->first_name ?? '') . ' ' . ($record->father_name ?? ''))) . '&background=2563EB&color=fff'),
 
                 TextColumn::make('domain')
                     ->label('Domain')
@@ -115,7 +116,7 @@ class UsersTable
                 TernaryFilter::make('mfa_enabled')->label('MFA Enabled'),
             ])
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()->label('Profile'),
                 EditAction::make(),
                 \Filament\Actions\DeleteAction::make(),
             ])
