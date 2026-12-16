@@ -455,7 +455,6 @@
                     @if($brandLogo)
                         <img src="{{ $brandLogo }}" alt="BPM logo">
                     @endif
-                    <div class="app-name">BPM</div>
                     <div class="app-sub">Branch Performance Management</div>
                 </div>
 
@@ -493,7 +492,7 @@
 
                 <div class="bpms-footer">
                     <span x-show="mode !== 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
-                    <span x-show="mode === 'classic'">&copy; {{ date('Y') }} BPM. All rights reserved.</span>
+                    <span x-show="mode === 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
                     <span class="slogan">Drive Performance. Achieve More.</span>
                 </div>
             </div>
