@@ -80,6 +80,10 @@ class User extends Authenticatable implements FilamentUser
             if (!empty($parts)) {
                 $user->name = implode(' ', $parts);
             }
+
+            if (empty($user->password)) {
+                $user->password = 'Password@123';
+            }
         });
     }
 

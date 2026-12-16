@@ -81,18 +81,6 @@ class UserForm
                                         ->required()
                                         ->maxLength(255)
                                         ->unique(ignoreRecord: true),
-
-                                    TextInput::make('password')
-                                        ->password()
-                                        ->required(fn (string $context): bool => $context === 'create')
-                                        ->confirmed()
-                                        ->minLength(8),
-
-                                    TextInput::make('password_confirmation')
-                                        ->password()
-                                        ->label('Confirm Password')
-                                        ->required(fn (string $context): bool => $context === 'create')
-                                        ->dehydrated(false),
                                 ]),
                         ]),
 
