@@ -13,12 +13,14 @@
                     </x-filament::button>
                 @endforeach
             </div>
-            <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-left:auto;">
-                <div style="display:inline-flex;border:1px solid #d1d5db;border-radius:10px;overflow:hidden;background:#fff;">
-                    <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#111827;color:#fff;' : 'background:#fff;color:#374151;'" style="padding:8px 14px;border:0;border-right:1px solid #d1d5db;font-size:13px;font-weight:600;cursor:pointer;">Grid</button>
-                    <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#111827;color:#fff;' : 'background:#fff;color:#374151;'" style="padding:8px 14px;border:0;font-size:13px;font-weight:600;cursor:pointer;">List</button>
-                </div>
-                <div style="font-size:13px;color:#6b7280;">{{ $this->getDistrictCards()->count() }} districts</div>
+            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;">
+                <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" x-bind:outlined="viewMode!=='grid'" size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
+                    Grid View
+                </x-filament::button>
+                <x-filament::button x-on:click="viewMode='list'" x-bind:color="viewMode==='list' ? 'primary' : 'gray'" x-bind:outlined="viewMode!=='list'" size="sm" icon="heroicon-o-list-bullet" tag="button" type="button">
+                    List View
+                </x-filament::button>
+                <div style="font-size:13px;color:#6b7280;margin-left:4px;">{{ $this->getDistrictCards()->count() }} districts</div>
             </div>
         </div>
 
