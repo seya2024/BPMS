@@ -26,7 +26,7 @@ class ViewDistrict extends ViewRecord
                 ->color('gray')
                 ->outlined()
                 ->size('sm')
-                ->url(url()->previous()),
+                ->url(DistrictResource::getUrl('index')),
             Action::make('gridView')
                 ->label('Grid View')
                 ->icon('heroicon-o-squares-2x2')
