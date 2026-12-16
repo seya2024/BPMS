@@ -30,6 +30,10 @@ class User extends Authenticatable implements FilamentUser
         'first_name',
         'father_name',
         'last_name',
+        'gender',
+        'education_level',
+        'date_of_birth',
+        'photo',
         'email',
         'password',
         'group_id',
@@ -92,6 +96,7 @@ class User extends Authenticatable implements FilamentUser
             'locked_at' => 'datetime',
             'password_changed_at' => 'datetime',
             'approved_at' => 'datetime',
+            'date_of_birth' => 'date',
             'failed_login_attempts' => 'integer',
         ];
     }
