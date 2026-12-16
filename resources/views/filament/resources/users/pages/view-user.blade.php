@@ -122,16 +122,76 @@
 
                 <div x-show="tab === 'assignment'" x-cloak>
                     <div class="ep-section-title">Assignment</div>
-                    <div class="ep-section-sub">Organizational and role assignment.</div>
+                    <div class="ep-section-sub">Organizational and role assignment (latest assignment displayed).</div>
+                    @php
+                        $districts = \App\Models\District::orderBy('name')->get(['id','name']);
+                        $branches = \App\Models\Branch::orderBy('name')->get(['id','name']);
+                        $positions = \App\Models\JobPosition::orderBy('name')->get(['id','name']);
+                        $usersList = \App\Models\User::orderBy('name')->limit(200)->get(['id','name']);
+                    @endphp
+
+                    <form wire:submit.prevent="saveAssignment" style="margin-bottom:20px;">
+                        <div class="ep-fields">
+                            <div class="ep-field">
+                                <div class="ep-field-k">District</div>
+                                <select wire:model="assignment_district_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                    <option value="">Select district</option>
+                                    @foreach($districts as $d)
+                                        <option value="{{ $d->id }}">{{ $d->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Branch</div>
+                                <select wire:model="assignment_branch_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                    <option value="">Select branch</option>
+                                    @foreach($branches as $b)
+                                        <option value="{{ $b->id }}">{{ $b->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Grade</div>
+                                <input type="text" wire:model="assignment_grade" placeholder="Enter grade" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Position</div>
+                                <select wire:model="assignment_position_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                    <option value="">Select position</option>
+                                    @foreach($positions as $p)
+                                        <option value="{{ $p->id }}">{{ $p->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Effective Date</div>
+                                <input type="date" wire:model="assignment_effective_date" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Assigned By</div>
+                                <select wire:model="assignment_assigned_by" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                    <option value="">Select user</option>
+                                    @foreach($usersList as $u)
+                                        <option value="{{ $u->id }}">{{ $u->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <button type="submit" style="padding:10px 16px;border-radius:10px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Save Assignment</button>
+                        </div>
+                    </form>
+
+                    <hr class="ep-divider">
+                    <div class="ep-section-title" style="font-size:.95rem;">Latest Assignment</div>
                     <div class="ep-fields">
                         <div class="ep-field"><div class="ep-field-k">Working Unit</div><div class="ep-field-v">{{ $r->working_unit_type ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Branch</div><div class="ep-field-v">{{ $r->primaryBranch?->name ?? $r->branch?->name ?? '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">District</div><div class="ep-field-v">{{ $r->district?->name ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Outlet / Sub-Branch</div><div class="ep-field-v">{{ $r->outlet?->name ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Job Position</div><div class="ep-field-v">{{ $r->jobPosition?->name ?? $r->job_title ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Department</div><div class="ep-field-v">{{ $r->departmentModel?->name ?? $r->department ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Immediate Supervisor</div><div class="ep-field-v">{{ $r->supervisor?->name ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Primary Group</div><div class="ep-field-v">{{ $r->group?->name ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Grade</div><div class="ep-field-v">{{ $r->grade ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Position</div><div class="ep-field-v">{{ $r->jobPosition?->name ?? $r->job_title ?? '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Effective Date</div><div class="ep-field-v">{{ $r->effective_date ? \Illuminate\Support\Carbon::parse($r->effective_date)->format('M d, Y') : '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Assigned By</div><div class="ep-field-v">{{ optional(\App\Models\User::find($r->assigned_by))->name ?? '-' }}</div></div>
                     </div>
                 </div>
 

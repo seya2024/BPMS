@@ -18,6 +18,53 @@ class ViewUser extends ViewRecord
     protected static string $resource = UserResource::class;
     protected string $view = 'filament.resources.users.pages.view-user';
 
+    public $assignment_district_id;
+    public $assignment_branch_id;
+    public $assignment_grade;
+    public $assignment_position_id;
+    public $assignment_effective_date;
+    public $assignment_assigned_by;
+
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+        $r = $this->record;
+        $this->assignment_district_id = $r->district_id;
+        $this->assignment_branch_id = $r->branch_id;
+        $this->assignment_grade = $r->grade;
+        $this->assignment_position_id = $r->job_position_id;
+        $this->assignment_effective_date = optional($r->effective_date)->format('Y-m-d');
+        $this->assignment_assigned_by = $r->assigned_by ?: auth()->id();
+    }
+
+    public function saveAssignment(): void
+    {
+        $data = $this->validate([
+            'assignment_district_id' => 'nullable|exists:districts,id',
+            'assignment_branch_id' => 'nullable|exists:branches,id',
+            'assignment_grade' => 'nullable|string|max:50',
+            'assignment_position_id' => 'nullable|exists:job_positions,id',
+            'assignment_effective_date' => 'nullable|date',
+            'assignment_assigned_by' => 'nullable|exists:users,id',
+        ]);
+
+        $this->record->update([
+            'district_id' => $data['assignment_district_id'] ?: null,
+            'branch_id' => $data['assignment_branch_id'] ?: null,
+            'grade' => $data['assignment_grade'] ?: null,
+            'job_position_id' => $data['assignment_position_id'] ?: null,
+            'effective_date' => $data['assignment_effective_date'] ?: null,
+            'assigned_by' => $data['assignment_assigned_by'] ?: auth()->id(),
+        ]);
+
+        if (!empty($data['assignment_branch_id'])) {
+            $this->record->branches()->syncWithoutDetaching([$data['assignment_branch_id'] => ['is_primary' => true]]);
+        }
+
+        Notify::done('Assignment saved', 'Latest assignment was updated for ' . ($this->record->name ?? 'employee') . '.');
+        $this->record->refresh();
+    }
+
     protected function getHeaderActions(): array
     {
         return [
