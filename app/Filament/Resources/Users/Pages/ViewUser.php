@@ -22,6 +22,11 @@ class ViewUser extends ViewRecord
     public $credential_email;
     public $generated_password = null;
 
+    public $assign_kpi_id;
+    public $assign_kpi_target;
+    public $assign_kpi_period_start;
+    public $assign_kpi_period_end;
+
     public $assignment_district_id;
     public $assignment_branch_id;
     public $assignment_grade;
@@ -52,6 +57,39 @@ class ViewUser extends ViewRecord
         $this->record->update(['photo' => $path]);
         $this->photoUpload = null;
         \App\Filament\Support\Notify::done('Photo updated', 'Employee photo updated.');
+        $this->record->refresh();
+    }
+
+    public function saveKpiAssignment(): void
+    {
+        $data = $this->validate([
+            'assign_kpi_id' => 'required|exists:kpis,id',
+            'assign_kpi_target' => 'nullable|numeric',
+            'assign_kpi_period_start' => 'nullable|date',
+            'assign_kpi_period_end' => 'nullable|date|after_or_equal:assign_kpi_period_start',
+        ]);
+
+        $positionId = $this->record->job_position_id;
+        if ($positionId) {
+            $allowed = \App\Models\PositionKpiTemplate::where('job_position_id', $positionId)->where('kpi_id', $data['assign_kpi_id'])->exists();
+            if (! $allowed) {
+                \Filament\Notifications\Notification::make()->title('Selected KPI is not assigned to current job position')->danger()->send();
+                return;
+            }
+        }
+
+        \App\Models\EmployeeKpiAssignment::create([
+            'employee_id' => $this->record->id,
+            'kpi_id' => $data['assign_kpi_id'],
+            'branch_id' => $this->record->branch_id,
+            'outlet_id' => $this->record->outlet_id,
+            'target_value' => $data['assign_kpi_target'],
+            'period_start' => $data['assign_kpi_period_start'],
+            'period_end' => $data['assign_kpi_period_end'],
+        ]);
+
+        $this->assign_kpi_id = $this->assign_kpi_target = $this->assign_kpi_period_start = $this->assign_kpi_period_end = null;
+        \App\Filament\Support\Notify::done('KPI assigned', 'KPI assigned to ' . ($this->record->name ?? 'employee') . '.');
         $this->record->refresh();
     }
 

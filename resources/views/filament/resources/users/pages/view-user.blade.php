@@ -82,6 +82,7 @@
                     <x-filament::tabs.item alpine-active="tab === 'assignment'" icon="heroicon-o-briefcase" x-on:click="tab = 'assignment'">Assignment</x-filament::tabs.item>
                     <x-filament::tabs.item alpine-active="tab === 'performance'" icon="heroicon-o-chart-bar" x-on:click="tab = 'performance'">Performance</x-filament::tabs.item>
                     <x-filament::tabs.item alpine-active="tab === 'credential'" icon="heroicon-o-key" x-on:click="tab = 'credential'">Credential</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'assign_kpi'" icon="heroicon-o-clipboard-document-check" x-on:click="tab = 'assign_kpi'">Assign KPI</x-filament::tabs.item>
                 </x-filament::tabs>
                 <div style="height:18px"></div>
 
@@ -313,6 +314,77 @@
                             @endif
                         </div>
                     </form>
+                </div>
+
+                <div x-show="tab === 'assign_kpi'" x-cloak>
+                    <div class="ep-section-title">Assign KPI</div>
+                    <div class="ep-section-sub">Assign KPI to this employee based on current job position.</div>
+                    <div style="margin-bottom:14px;font-size:13px;color:#475569;">
+                        <strong>Current Position:</strong> {{ $r->jobPosition?->name ?? 'Not assigned' }}
+                    </div>
+                    @if(! $r->job_position_id)
+                        <div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px;">
+                            Assign a job position first (Assignment tab) to see position KPIs.
+                        </div>
+                    @endif
+                    @php
+                        $currentPositionId = $r->job_position_id;
+                        $kpis = collect();
+                        if ($currentPositionId) {
+                            $kpiIds = \App\Models\PositionKpiTemplate::where('job_position_id', $currentPositionId)->pluck('kpi_id');
+                            $kpis = \App\Models\Kpi::whereIn('id', $kpiIds)->orderBy('name')->get(['id','name']);
+                        }
+                    @endphp
+                    <form wire:submit.prevent="saveKpiAssignment" style="margin-bottom:18px;">
+                        <div class="ep-fields">
+                            <div class="ep-field">
+                                <div class="ep-field-k">KPI</div>
+                                <select wire:model="assign_kpi_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                    <option value="">Select KPI</option>
+                                    @foreach($kpis as $k)
+                                        <option value="{{ $k->id }}">{{ $k->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('assign_kpi_id') <div style="margin-top:6px;font-size:12px;color:#dc2626;">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Target</div>
+                                <input type="number" step="any" wire:model="assign_kpi_target" placeholder="Target value" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Period Start</div>
+                                <input type="date" wire:model="assign_kpi_period_start" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                            </div>
+                            <div class="ep-field">
+                                <div class="ep-field-k">Period End</div>
+                                <input type="date" wire:model="assign_kpi_period_end" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                @error('assign_kpi_period_end') <div style="margin-top:6px;font-size:12px;color:#dc2626;">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <button type="submit" style="padding:10px 16px;border-radius:10px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Assign KPI</button>
+                        </div>
+                    </form>
+
+                    <hr class="ep-divider">
+                    <div class="ep-section-title" style="font-size:.95rem;">Assigned KPIs</div>
+                    <div style="overflow:auto;max-height:320px;">
+                        <table class="ep-table">
+                            <thead><tr><th>KPI</th><th>Target</th><th>Period Start</th><th>Period End</th></tr></thead>
+                            <tbody>
+                                @forelse($assignments as $a)
+                                    <tr>
+                                        <td>{{ $a->kpi?->name ?? '-' }}</td>
+                                        <td>{{ $a->target_value ?? '-' }}</td>
+                                        <td>{{ $a->period_start ? \Illuminate\Support\Carbon::parse($a->period_start)->format('M d, Y') : '-' }}</td>
+                                        <td>{{ $a->period_end ? \Illuminate\Support\Carbon::parse($a->period_end)->format('M d, Y') : '-' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" style="padding:18px;color:#64748b;text-align:center;">No KPI assignments found.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
         </div>
