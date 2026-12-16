@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch', openAchievementGroups: {} }">
+    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch', openAchievementGroups: {}, openDailyGroups: {} }">
         <div style="border:0.5px solid #dbeafe;border-radius:28px;background:linear-gradient(135deg,#0f172a 0%,#1e40af 45%,#3b82f6 100%);padding:30px;color:#fff;box-shadow:0 20px 45px rgba(15,23,42,.20);position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:999px;background:rgba(255,255,255,.08);"></div>
             <div style="position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:999px;background:rgba(255,255,255,.06);"></div>
@@ -324,11 +324,21 @@
                     </tr></thead>
                     <tbody>
                     @forelse($this->getDailyActualFormRows() as $group)
-                        <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;">
-                            <td colspan="3" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">{{ $group['employee_name'] }}</td>
+                        @php $dKey = 'daily_' . md5($group['employee_id'] . '_' . $group['employee_name']); @endphp
+                        <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;" @click="openDailyGroups['{{ $dKey }}'] = !openDailyGroups['{{ $dKey }}']">
+                            <td colspan="3" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                    <span>{{ $group['employee_name'] }}</span>
+                                    <span style="display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
+                                        <span>{{ count($group['rows']) }} KPI(s)</span>
+                                        <x-filament::icon icon="heroicon-o-chevron-down" class="h-4 w-4" x-show="openDailyGroups['{{ $dKey }}']" />
+                                        <x-filament::icon icon="heroicon-o-chevron-right" class="h-4 w-4" x-show="!openDailyGroups['{{ $dKey }}']" />
+                                    </span>
+                                </div>
+                            </td>
                         </tr>
                         @foreach($group['rows'] as $row)
-                            <tr style="border-top:1px solid #eef2f7;">
+                            <tr x-show="openDailyGroups['{{ $dKey }}']" style="border-top:1px solid #eef2f7;">
                                 <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row['kpi_name'] }}</td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$row['daily_target'], 4) }}</td>
                                 <td style="{{ $td }}">
