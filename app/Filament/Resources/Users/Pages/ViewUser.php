@@ -11,9 +11,11 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Pages\ViewRecord;
+use Livewire\WithPagination;
 
 class ViewUser extends ViewRecord
 {
+    use WithPagination;
     protected static ?string $title = 'Employee Profile';
     protected static string $resource = UserResource::class;
     protected string $view = 'filament.resources.users.pages.view-user';
@@ -58,14 +60,20 @@ class ViewUser extends ViewRecord
             'assignment_assigned_by' => 'nullable|exists:users,id',
         ]);
 
-        $this->record->update([
+        $payload = [
             'district_id' => $data['assignment_district_id'] ?: null,
             'branch_id' => $data['assignment_branch_id'] ?: null,
             'grade' => $data['assignment_grade'] ?: null,
             'job_position_id' => $data['assignment_position_id'] ?: null,
             'effective_date' => $data['assignment_effective_date'] ?: null,
-            'assigned_by' => $data['assignment_assigned_by'] ?: auth()->id(),
-        ]);
+            'assigned_by' => auth()->id(),
+        ];
+
+        $this->record->update($payload);
+
+        \App\Models\EmployeeAssignment::create([
+            'user_id' => $this->record->id,
+        ] + $payload);
 
         if (!empty($data['assignment_branch_id'])) {
             $this->record->branches()->syncWithoutDetaching([$data['assignment_branch_id'] => ['is_primary' => true]]);

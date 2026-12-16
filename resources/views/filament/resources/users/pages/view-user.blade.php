@@ -194,7 +194,14 @@
                     </form>
 
                     <hr class="ep-divider">
-                    <div class="ep-section-title" style="font-size:.95rem;">Latest Assignment</div>
+                    <div class="ep-section-title" style="font-size:.95rem;">Assignment History</div>
+                    @php
+                        $history = \App\Models\EmployeeAssignment::query()
+                            ->where('user_id', $r->id)
+                            ->with(['district','branch','jobPosition','assignedBy'])
+                            ->latest('id')
+                            ->paginate(1, ['*'], 'assignmentPage');
+                    @endphp
                     <div style="overflow:auto;">
                         <table class="ep-table">
                             <thead>
@@ -208,16 +215,23 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>{{ $r->district?->name ?? '-' }}</td>
-                                    <td>{{ $r->primaryBranch?->name ?? $r->branch?->name ?? '-' }}</td>
-                                    <td>{{ $r->grade ?: '-' }}</td>
-                                    <td>{{ $r->jobPosition?->name ?? $r->job_title ?? '-' }}</td>
-                                    <td>{{ $r->effective_date ? \Illuminate\Support\Carbon::parse($r->effective_date)->format('M d, Y') : '-' }}</td>
-                                    <td>{{ optional(\App\Models\User::find($r->assigned_by))->name ?? '-' }}</td>
-                                </tr>
+                                @forelse($history as $h)
+                                    <tr>
+                                        <td>{{ $h->district?->name ?? '-' }}</td>
+                                        <td>{{ $h->branch?->name ?? '-' }}</td>
+                                        <td>{{ $h->grade ?: '-' }}</td>
+                                        <td>{{ $h->jobPosition?->name ?? '-' }}</td>
+                                        <td>{{ $h->effective_date ? \Illuminate\Support\Carbon::parse($h->effective_date)->format('M d, Y') : '-' }}</td>
+                                        <td>{{ $h->assignedBy?->name ?? '-' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="6" style="padding:18px;color:#64748b;text-align:center;">No assignment history found.</td></tr>
+                                @endforelse
                             </tbody>
                         </table>
+                    </div>
+                    <div style="margin-top:10px;">
+                        {{ $history->links() }}
                     </div>
                 </div>
 
