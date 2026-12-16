@@ -11,6 +11,7 @@ use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
@@ -216,6 +217,118 @@ class ViewBranch extends ViewRecord
                 ]);
 
                 Notification::make()->title('Sub-branch added')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
+    public function assignEmployeeKpisAction(): Action
+    {
+        return Action::make('assignEmployeeKpis')
+            ->label('Assign Employee KPIs')
+            ->icon('heroicon-o-flag')
+            ->color('gray')
+            ->modalWidth('4xl')
+            ->form([
+                Select::make('employee_id')
+                    ->label('Employee')
+                    ->options(fn () => User::query()
+                        ->where('branch_id', $this->record->id)
+                        ->orderBy('name')
+                        ->get()
+                        ->mapWithKeys(fn (User $u) => [$u->id => $u->name . ' (' . $u->email . ')']))
+                    ->searchable()
+                    ->required(),
+                Select::make('financial_year_id')
+                    ->label('Current Financial Year (cFY)')
+                    ->options(fn () => \App\Models\FinancialYear::query()->orderByDesc('start_date')->pluck('name', 'id'))
+                    ->default(fn () => \App\Models\FinancialYear::where('status', 'OPEN')->value('id'))
+                    ->required()
+                    ->searchable(),
+                Select::make('period_type')
+                    ->label('Period Type')
+                    ->options(['yearly' => 'Yearly', 'quarterly' => 'Quarterly', 'monthly' => 'Monthly', 'weekly' => 'Weekly', 'daily' => 'Daily'])
+                    ->default('yearly')
+                    ->required(),
+                Repeater::make('kpi_rows')
+                    ->label('KPI Targets (per employee can be different)')
+                    ->schema([
+                        Select::make('kpi_id')
+                            ->label('KPI')
+                            ->options(fn () => \App\Models\KPI::query()->orderBy('name')->pluck('name', 'id'))
+                            ->searchable()
+                            ->required(),
+                        TextInput::make('target_value')->label('Target')->numeric()->minValue(0)->required(),
+                        TextInput::make('weight_percent')->label('Weight %')->numeric()->minValue(0)->maxValue(100)->default(0),
+                    ])
+                    ->columns(3)
+                    ->defaultItems(1)
+                    ->addActionLabel('Add KPI')
+                    ->required(),
+            ])
+            ->action(function (array $data): void {
+                $fy = \App\Models\FinancialYear::findOrFail($data['financial_year_id']);
+                $employee = User::query()->where('branch_id', $this->record->id)->findOrFail($data['employee_id']);
+                $rows = collect($data['kpi_rows'] ?? []);
+                $count = 0;
+
+                foreach ($rows as $row) {
+                    $kpiId = $row['kpi_id'] ?? null;
+                    if (!$kpiId) continue;
+
+                    $exists = \App\Models\EmployeeKpiAssignment::query()
+                        ->where('employee_id', $employee->id)
+                        ->where('kpi_id', $kpiId)
+                        ->whereDate('period_start', $fy->start_date)
+                        ->whereDate('period_end', $fy->end_date)
+                        ->exists();
+                    if ($exists) continue;
+
+                    $newTarget = (float) ($row['target_value'] ?? 0);
+                    $branchAlloc = \App\Models\KpiAllocation::query()
+                        ->where('branch_id', $this->record->id)
+                        ->where('kpi_id', $kpiId)
+                        ->where('period_type', 'yearly')
+                        ->whereDate('period_start', $fy->start_date)
+                        ->whereDate('period_end', $fy->end_date)
+                        ->first();
+
+                    if ($branchAlloc) {
+                        $assignedSum = (float) \App\Models\EmployeeKpiAssignment::query()
+                            ->where('branch_id', $this->record->id)
+                            ->where('kpi_id', $kpiId)
+                            ->whereDate('period_start', $fy->start_date)
+                            ->whereDate('period_end', $fy->end_date)
+                            ->sum('target_value');
+                        $remaining = (float) $branchAlloc->target_value - $assignedSum;
+                        if ($newTarget > $remaining + 0.001) {
+                            $kpiName = $branchAlloc->kpi?->name ?? 'KPI';
+                            Notification::make()
+                                ->title('Target exceeds remaining branch allocation')
+                                ->body($kpiName . ': Branch target ' . number_format((float)$branchAlloc->target_value,2) . ', assigned ' . number_format($assignedSum,2) . ', remaining ' . number_format(max($remaining,0),2) . '.')
+                                ->danger()
+                                ->send();
+                            return;
+                        }
+                    }
+
+                    \App\Models\EmployeeKpiAssignment::create([
+                        'kpi_id' => $kpiId,
+                        'employee_id' => $employee->id,
+                        'branch_id' => $this->record->id,
+                        'district_id' => $this->record->district_id,
+                        'working_unit_type' => $this->record->parent_branch_id ? 'Outlet' : 'Branch',
+                        'assigned_by' => auth()->id(),
+                        'period_type' => $data['period_type'] ?? 'yearly',
+                        'period_start' => $fy->start_date,
+                        'period_end' => $fy->end_date,
+                        'target_value' => $newTarget,
+                        'weight_percent' => $row['weight_percent'] ?? 0,
+                        'is_active' => true,
+                    ]);
+                    $count++;
+                }
+
+                Notification::make()->title($count . ' KPI(s) assigned to employee')->success()->send();
                 $this->dispatch('$refresh');
             });
     }

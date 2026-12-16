@@ -87,6 +87,9 @@
                     <button type="button" wire:click="mountAction('removeEmployee')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #ef4444;background:#fff;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">
                         <x-filament::icon icon="heroicon-o-user-minus" class="h-4 w-4" /> Remove Employee
                     </button>
+                    <button type="button" wire:click="mountAction('assignEmployeeKpis')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">
+                        <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign Employee KPIs
+                    </button>
                 </div>
             </div>
             <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
