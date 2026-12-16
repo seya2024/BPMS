@@ -1,6 +1,6 @@
-# Bank Branch Performance Management System
+# Branch Performance Management System
 
-A centralized **Bank Branch Performance Management System (BPMS)** designed to help banks monitor, manage, and improve branch performance through structured KPI management, performance planning, target tracking, and reporting.
+A centralized **Branch Performance Management System (BPMS)** designed to help banks monitor, manage, and improve branch performance through structured KPI management, performance planning, target tracking, and reporting.
 
 The system provides management with a centralized platform to define performance plans, assign KPIs, monitor branch results, and analyze performance across branches, districts, and other organizational levels.
 
@@ -143,7 +143,7 @@ Possible dashboard indicators include:
 | ------------ | --------------------------------------- |
 | Laravel 12   | Backend framework                       |
 | Filament     | Administration and management interface |
-| PHP 8.2+     | Application runtime                     |
+| PHP 8.3+     | Application runtime                     |
 | MySQL        | Database                                |
 | Livewire     | Reactive UI                             |
 | Tailwind CSS | UI styling                              |
@@ -499,6 +499,7 @@ Enterprise Systems • Banking Technology • Full Stack Development • DevOps
 
 ---
 
-**Bank Branch Performance Management System**
+**Branch Performance Management System**
 
 *Transforming branch performance management through enterprise software.*
+

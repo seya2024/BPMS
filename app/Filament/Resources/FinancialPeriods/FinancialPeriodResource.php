@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\FinancialPeriods;
 
-use App\Filament\Resources\FinancialPeriods\Pages\CreateFinancialPeriod;
-use App\Filament\Resources\FinancialPeriods\Pages\EditFinancialPeriod;
 use App\Filament\Resources\FinancialPeriods\Pages\ListFinancialPeriods;
 use App\Filament\Resources\FinancialPeriods\Pages\ViewFinancialPeriod;
 use App\Filament\Resources\FinancialPeriods\Schemas\FinancialPeriodForm;
@@ -25,7 +23,7 @@ class FinancialPeriodResource extends Resource
    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Financial Period';
     protected static ?string $recordTitleAttribute = 'FinancialPeriod';
-    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Settings';
 
     public static function form(Schema $schema): Schema
     {
@@ -69,9 +67,7 @@ class FinancialPeriodResource extends Resource
     {
         return [
             'index' => ListFinancialPeriods::route('/'),
-            //'create' => CreateFinancialPeriod::route('/create'),
             'view' => ViewFinancialPeriod::route('/{record}'),
-            //'edit' => EditFinancialPeriod::route('/{record}/edit'),
         ];
     }
 }

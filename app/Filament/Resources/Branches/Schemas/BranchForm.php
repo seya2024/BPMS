@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Branches\Schemas;
 
 use App\Filament\Resources\Branches\BranchResource;
+use App\Models\Branch;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class BranchForm
@@ -13,59 +16,63 @@ class BranchForm
     {
         return $schema
             ->components([
-                          TextInput::make('code')->label('Code')->required(),
+                Select::make('parent_branch_id')
+                    ->label('Main Branch (for Sub-Branch)')
+                    ->relationship('parentBranch', 'name', modifyQueryUsing: fn ($query, $get) => $query->whereNull('parent_branch_id')->when($get('id'), fn ($q, $id) => $q->where('id', '!=', $id)))
+                    ->searchable()
+                    ->preload()
+                    ->live()
+                    ->afterStateUpdated(function (Set $set, $state): void {
+                        $parent = $state ? Branch::query()->find($state) : null;
+                        if ($parent) {
+                            $set('code', $parent->code);
+                            $set('district_id', $parent->district_id);
+                        }
+                    })
+                    ->helperText('Leave empty for a main branch. Select a main branch to create a sub-branch (same code).'),
+
+                TextInput::make('code')
+                    ->label('Code')
+                    ->required()
+                    ->maxLength(50)
+                    ->disabled(fn (Get $get): bool => filled($get('parent_branch_id')))
+                    ->dehydrated(),
+
                 TextInput::make('name')
-                ->label('Name')
-                ->required()
-                ->maxLength(255)
-                ->unique(ignoreRecord: true)
-                ->rule([
-                    'required',
-                    'string',
-                    'regex:/^[A-Za-z ]+$/',
-                ]),
+                    ->label('Name')
+                    ->required()
+                    ->maxLength(255)
+                    ->rule(['required', 'string', 'regex:/^[A-Za-z ]+$/']),
 
-            Select::make('grade')
-                ->label('Branch Grade')
-                ->options([
-                    'I' => 'I',
-                    'II' => 'II',
-                    'III' => 'III',
-                    'IV' => 'IV',
-                    'V' => 'V',
-                    'VI' => 'VI',
-                    'VIII' => 'VIII',
-                ])
-                ->searchable()
-                ->required(),
-                // Select::make('parent_id')
-                // ->label('Main Branch')
-                // ->preload()
-                // ->lazy()
-                // ->relationship(
-                //     name: 'parent',
-                //     titleAttribute: 'name',
-                //     modifyQueryUsing: fn ($query, $get) => $query->where('id', '!=', $get('id'))
-                // )
-                // ->searchable()
-                // ->preload()
-                // ->nullable(),
+                Select::make('grade')
+                    ->label('Branch Grade')
+                    ->options([
+                        'I' => 'I',
+                        'II' => 'II',
+                        'III' => 'III',
+                        'IV' => 'IV',
+                        'V' => 'V',
+                        'VI' => 'VI',
+                        'VIII' => 'VIII',
+                    ])
+                    ->searchable()
+                    ->required(),
 
-                // Toggle::make('isClosed')
-                //     ->label('Branch Closed')
-                //     ->default(false),
-
-
-                  Select::make('banking_type_id')
+                Select::make('banking_type_id')
                     ->label('Banking Type')
                     ->relationship('bankingType', 'name')
-                    ->required()->searchable()->preload(),
-
+                    ->searchable()
+                    ->preload(),
 
                 Select::make('district_id')
                     ->label('District Office')
                     ->relationship('district', 'name')
-                    ->required()->searchable()->preload(),
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->disabled(fn (Get $get): bool => filled($get('parent_branch_id')))
+                    ->dehydrated()
+                    ->helperText('Auto-set from main branch for sub-branches.'),
             ]);
     }
 }

@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\AnnualPlans;
 
-use App\Filament\Resources\AnnualPlans\Pages\CreateAnnualPlan;
-use App\Filament\Resources\AnnualPlans\Pages\EditAnnualPlan;
 use App\Filament\Resources\AnnualPlans\Pages\ListAnnualPlans;
 use App\Filament\Resources\AnnualPlans\Pages\ViewAnnualPlan;
 use App\Filament\Resources\AnnualPlans\Schemas\AnnualPlanForm;
@@ -24,7 +22,7 @@ class AnnualPlanResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Annual Plan';
     protected static ?string $recordTitleAttribute = 'AnnualPlan';
-    protected static string|\UnitEnum|null $navigationGroup = 'Planning';
+    protected static string|\UnitEnum|null $navigationGroup = 'Planning & Cascading Targets';
 
     public static function form(Schema $schema): Schema
     {
@@ -72,9 +70,7 @@ class AnnualPlanResource extends Resource
     {
         return [
             'index' => ListAnnualPlans::route('/'),
-          //  'create' => CreateAnnualPlan::route('/create'),
             'view' => ViewAnnualPlan::route('/{record}'),
-           // 'edit' => EditAnnualPlan::route('/{record}/edit'),
         ];
     }
 }

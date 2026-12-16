@@ -24,7 +24,7 @@ class Reportings extends Page
 {
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-chart-bar';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Reportings';
+    protected static string | \UnitEnum | null $navigationGroup = 'Reports & Analytics';
 
     protected static ?string $navigationLabel = 'Report';
 

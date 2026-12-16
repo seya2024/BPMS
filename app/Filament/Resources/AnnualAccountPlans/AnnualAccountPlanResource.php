@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\AnnualAccountPlans;
 
-use App\Filament\Resources\AnnualAccountPlans\Pages\CreateAnnualAccountPlan;
-use App\Filament\Resources\AnnualAccountPlans\Pages\EditAnnualAccountPlan;
 use App\Filament\Resources\AnnualAccountPlans\Pages\ListAnnualAccountPlans;
 use App\Filament\Resources\AnnualAccountPlans\Pages\ViewAnnualAccountPlan;
 use App\Filament\Resources\AnnualAccountPlans\Schemas\AnnualAccountPlanForm;
@@ -25,7 +23,7 @@ class AnnualAccountPlanResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Account Plan';
     protected static ?string $recordTitleAttribute = 'AnnualAccountPlan';
-    protected static string|\UnitEnum|null $navigationGroup = 'Planning';
+    protected static string|\UnitEnum|null $navigationGroup = 'Planning & Cascading Targets';
     
 
     public static function form(Schema $schema): Schema
@@ -74,9 +72,7 @@ class AnnualAccountPlanResource extends Resource
     {
         return [
             'index' => ListAnnualAccountPlans::route('/'),
-           // 'create' => CreateAnnualAccountPlan::route('/create'),
             'view' => ViewAnnualAccountPlan::route('/{record}'),
-            //'edit' => EditAnnualAccountPlan::route('/{record}/edit'),
         ];
     }
 }

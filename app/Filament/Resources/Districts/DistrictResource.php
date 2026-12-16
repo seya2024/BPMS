@@ -2,10 +2,9 @@
 
 namespace App\Filament\Resources\Districts;
 
-//use App\Filament\Resources\Districts\Pages\CreateDistrict;
 use App\Filament\Resources\Districts\Pages\EditDistrict;
 use App\Filament\Resources\Districts\Pages\ListDistricts;
-//use App\Filament\Resources\Districts\Pages\ViewDistrict;
+use App\Filament\Resources\Districts\Pages\ViewDistrict;
 use App\Filament\Resources\Districts\Schemas\DistrictForm;
 use App\Filament\Resources\Districts\Schemas\DistrictInfolist;
 use App\Filament\Resources\Districts\Tables\DistrictsTable;
@@ -21,7 +20,7 @@ class DistrictResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'List of Districts';
     protected static ?string $recordTitleAttribute = 'District';
-    protected static string|\UnitEnum|null $navigationGroup = 'Organizational Unit';
+    protected static string|\UnitEnum|null $navigationGroup = 'Organization';
 
     public static function form(Schema $schema): Schema
     {
@@ -63,9 +62,8 @@ class DistrictResource extends Resource
     {
         return [
             'index' => ListDistricts::route('/'),
-            // 'create' => CreateDistrict::route('/create'),
-           //   'view' => ViewDistrict::route('/{record}'),
-           //  'edit' => EditDistrict::route('/{record}/edit'),
+            'view' => ViewDistrict::route('/{record}'),
+            'edit' => EditDistrict::route('/{record}/edit'),
         ];
     }
 }

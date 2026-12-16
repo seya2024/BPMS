@@ -387,6 +387,55 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
         box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     }
     .kpi-tab svg { width: 16px !important; height: 16px !important; }
+
+        /* =========================================
+           ICON SIZING - REQUIRED, do not remove.
+           This page lives inside the Filament admin panel, which loads only
+           vendor/filament/filament/dist/theme.css. That is a JIT-compiled
+           Tailwind v4 build made from Filament's own templates, so it contains
+           no arbitrary utilities: .w-4, .h-4, .w-5, .h-5, .w-3 and .h-3 are all
+           absent from it, and this app's own CSS is not registered on the panel
+           (AdminPanelProvider declares no ->viteTheme()), so nothing else
+           supplies them either.
+
+           The <x-heroicon-*> components emit a bare <svg viewBox="..."> with no
+           width/height attributes. With no matching sizing rule the browser
+           falls back to 100% x 100% of the container, which renders every icon
+           at full-screen size.
+
+           Fix: give every icon an explicit width and height here.
+           flex-shrink:0 stops them being squashed in flex rows. */
+        .pure-icon-sm,
+        .pure-icon-sm svg,
+        .pure-icon-md,
+        .pure-icon-md svg,
+        .pure-icon-lg,
+        .pure-icon-lg svg {
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .pure-icon-sm,
+        .pure-icon-sm svg {
+            width: 0.75rem;   /* 12px */
+            height: 0.75rem;
+        }
+        .pure-icon-md,
+        .pure-icon-md svg {
+            width: 1rem;       /* 16px */
+            height: 1rem;
+        }
+        .pure-icon-lg,
+        .pure-icon-lg svg {
+            width: 1.25rem;    /* 20px */
+            height: 1.25rem;
+        }
+        /* Belt and braces: if any future <svg> is added without a size class,
+           cap it so a single forgotten class can never blow up the layout. */
+        .pure-dash-container svg {
+            max-width: 100%;
+            max-height: 1.5rem;
+        }
 </style>
 
 <!-- Alpine.js Data Scope for Tabs + District collapse -->
@@ -404,10 +453,10 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
         </div>
         <div class="pure-action-buttons">
             <button type="button" class="pure-btn pure-btn-primary">
-                <x-heroicon-o-arrow-path /> Refresh
+                <x-heroicon-o-arrow-path class="pure-icon-md" /> Refresh
             </button>
             <button type="button" class="pure-btn pure-btn-outline">
-                <x-heroicon-o-arrow-down-tray /> Export Excel
+                <x-heroicon-o-arrow-down-tray class="pure-icon-md" /> Export Excel
             </button>
         </div>
     </div>
@@ -441,7 +490,7 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
         <div class="pure-attention-widget">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <h3 class="pure-attention-title" style="margin: 0;">
-                    <x-heroicon-s-exclamation-triangle /> Top Attention Branches
+                    <x-heroicon-s-exclamation-triangle class="pure-icon-md" /> Top Attention Branches
                 </h3>
                 <a href="#" style="font-size: 10px; color: #2563eb; text-decoration: none; font-weight: 500;">View All</a>
             </div>
@@ -461,16 +510,16 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
     <!-- Tabs -->
     <div class="kpi-tabs">
         <button @click="activeTab = 'major'" :class="{'active': activeTab === 'major'}" class="kpi-tab">
-            <x-heroicon-o-presentation-chart-bar /> Major KPIs
+            <x-heroicon-o-presentation-chart-bar class="pure-icon-md" /> Major KPIs
         </button>
         <button @click="activeTab = 'digital'" :class="{'active': activeTab === 'digital'}" class="kpi-tab">
-            <x-heroicon-o-device-phone-mobile /> Digital KPIs
+            <x-heroicon-o-device-phone-mobile class="pure-icon-md" /> Digital KPIs
         </button>
         <button @click="activeTab = 'activation'" :class="{'active': activeTab === 'activation'}" class="kpi-tab">
-            <x-heroicon-o-bolt /> Activation KPIs
+            <x-heroicon-o-bolt class="pure-icon-md" /> Activation KPIs
         </button>
         <button @click="activeTab = 'other'" :class="{'active': activeTab === 'other'}" class="kpi-tab">
-            <x-heroicon-o-squares-plus /> Other KPIs
+            <x-heroicon-o-squares-plus class="pure-icon-md" /> Other KPIs
         </button>
     </div>
 
@@ -521,9 +570,9 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
                             @click="expandedDistricts['{{ $districtKey }}'] = !expandedDistricts['{{ $districtKey }}']">
                             <td class="pure-sticky-col" style="width: 40px;">
                                 <x-heroicon-s-chevron-down
-                                    class="district-chevron"
+                                    class="district-chevron pure-icon-sm"
                                     ::class="expandedDistricts['{{ $districtKey }}'] ? 'district-chevron open' : 'district-chevron closed'"
-                                    style="width: 12px; height: 12px; color: #64748b;" />
+                                    style="color: #64748b;" />
                             </td>
                             <td class="pure-sticky-col pure-font-bold" style="left: 40px;">{{ $group['district_name'] }}</td>
                             <td class="pure-sticky-col" style="left: 240px;">
@@ -616,9 +665,9 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
                             @click="expandedDistricts['{{ $districtKey }}'] = !expandedDistricts['{{ $districtKey }}']">
                             <td class="pure-sticky-col" style="width: 40px;">
                                 <x-heroicon-s-chevron-down
-                                    class="district-chevron"
+                                    class="district-chevron pure-icon-sm"
                                     ::class="expandedDistricts['{{ $districtKey }}'] ? 'district-chevron open' : 'district-chevron closed'"
-                                    style="width: 12px; height: 12px; color: #64748b;" />
+                                    style="color: #64748b;" />
                             </td>
                             <td class="pure-sticky-col pure-font-bold" style="left: 40px;">{{ $group['district_name'] }}</td>
                             <td class="pure-sticky-col" style="left: 240px;">
@@ -710,9 +759,9 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
                             @click="expandedDistricts['{{ $districtKey }}'] = !expandedDistricts['{{ $districtKey }}']">
                             <td class="pure-sticky-col" style="width: 40px;">
                                 <x-heroicon-s-chevron-down
-                                    class="district-chevron"
+                                    class="district-chevron pure-icon-sm"
                                     ::class="expandedDistricts['{{ $districtKey }}'] ? 'district-chevron open' : 'district-chevron closed'"
-                                    style="width: 12px; height: 12px; color: #64748b;" />
+                                    style="color: #64748b;" />
                             </td>
                             <td class="pure-sticky-col pure-font-bold" style="left: 40px;">{{ $group['district_name'] }}</td>
                             <td class="pure-sticky-col" style="left: 240px;">
@@ -805,9 +854,9 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
                             @click="expandedDistricts['{{ $districtKey }}'] = !expandedDistricts['{{ $districtKey }}']">
                             <td class="pure-sticky-col" style="width: 40px;">
                                 <x-heroicon-s-chevron-down
-                                    class="district-chevron"
+                                    class="district-chevron pure-icon-sm"
                                     ::class="expandedDistricts['{{ $districtKey }}'] ? 'district-chevron open' : 'district-chevron closed'"
-                                    style="width: 12px; height: 12px; color: #64748b;" />
+                                    style="color: #64748b;" />
                             </td>
                             <td class="pure-sticky-col pure-font-bold" style="left: 40px;">{{ $group['district_name'] }}</td>
                             <td class="pure-sticky-col" style="left: 240px;">
@@ -878,13 +927,13 @@ PURE CSS DASHBOARD LAYOUT (Responsive + Tabs)
         </div>
         <div style="display: flex; gap: 16px; flex-wrap: wrap;">
             <span style="color: #16a34a; display: flex; align-items: center; gap: 2px;">
-                <x-heroicon-s-arrow-up /> Improving
+                <x-heroicon-s-arrow-up class="pure-icon-sm" /> Improving
             </span>
             <span style="color: #6b7280; display: flex; align-items: center; gap: 2px;">
-                <x-heroicon-s-arrow-right /> Stable
+                <x-heroicon-s-arrow-right class="pure-icon-sm" /> Stable
             </span>
             <span style="color: #dc2626; display: flex; align-items: center; gap: 2px;">
-                <x-heroicon-s-arrow-down /> Declining
+                <x-heroicon-s-arrow-down class="pure-icon-sm" /> Declining
             </span>
         </div>
     </div>

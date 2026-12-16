@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\DailyForeignCurrencyGenerations;
 
-use App\Filament\Resources\DailyForeignCurrencyGenerations\Pages\CreateDailyForeignCurrencyGeneration;
-use App\Filament\Resources\DailyForeignCurrencyGenerations\Pages\EditDailyForeignCurrencyGeneration;
 use App\Filament\Resources\DailyForeignCurrencyGenerations\Pages\ListDailyForeignCurrencyGenerations;
 use App\Filament\Resources\DailyForeignCurrencyGenerations\Pages\ViewDailyForeignCurrencyGeneration;
 use App\Filament\Resources\DailyForeignCurrencyGenerations\Schemas\DailyForeignCurrencyGenerationForm;
@@ -24,7 +22,7 @@ class DailyForeignCurrencyGenerationResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCurrencyDollar;
     protected static ?string $navigationLabel = 'Foreign Currency Generation';
     protected static ?string $recordTitleAttribute = 'DailyForeignCurrencyGeneration';
-    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance';
+    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance Capture';
 
     public static function form(Schema $schema): Schema
     {
@@ -68,9 +66,7 @@ class DailyForeignCurrencyGenerationResource extends Resource
     {
         return [
             'index' => ListDailyForeignCurrencyGenerations::route('/'),
-            // 'create' => CreateDailyForeignCurrencyGeneration::route('/create'),
             'view' => ViewDailyForeignCurrencyGeneration::route('/{record}'),
-            // 'edit' => EditDailyForeignCurrencyGeneration::route('/{record}/edit'),
         ];
     }
 }

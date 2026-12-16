@@ -18,7 +18,7 @@ use Maatwebsite\Excel\Sheet;
  * The report service is queried once per sheet, filtered by bankingType_id,
  * so each tab contains exactly the branches of that banking type.
  */
-class ReportExport implements WithMultipleSheets
+class ReportExport implements WithMultipleSheets, FromArray, ShouldAutoSize, WithHeadings, WithTitle
 {
     public function __construct(
         protected string $report,
@@ -57,6 +57,26 @@ class ReportExport implements WithMultipleSheets
                 bankingTypeId: $this->resolveBankingTypeId('ifb'),
             ),
         ];
+    }
+
+    public function array(): array
+    {
+        return ReportService::run($this->report, $this->from, $this->to, $this->districtId, $this->branchId, $this->bankingTypeId);
+    }
+
+    public function headings(): array
+    {
+        $first = $this->array()[0] ?? [];
+        if (empty($first)) {
+            return ['District', 'Branch', 'Banking Type'];
+        }
+
+        return array_keys($first);
+    }
+
+    public function title(): string
+    {
+        return ReportService::REPORTS[$this->report] ?? str($this->report)->replace('_', ' ')->title()->value();
     }
 
     /**

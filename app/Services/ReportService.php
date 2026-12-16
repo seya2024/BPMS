@@ -13,13 +13,22 @@ use Illuminate\Support\Facades\DB;
 
 class ReportService
 {
+    /** @var array<string, string> */
+    public const REPORTS = [
+        'deposits' => 'Daily Deposit Report',
+        'account_openings' => 'Account Opening Report',
+        'fx' => 'FX Generation Report',
+        'super_app' => 'Super App Subscription Report',
+        'all_kpi' => 'All KPI Report',
+    ];
+
     /* ============================================================
-       REPORTS — loaded from k_p_i_categories
+       REPORTS - loaded from k_p_i_categories
        ============================================================ */
 
     public static function reports(): array
     {
-        $out = ['all_kpi' => 'All KPIs'];
+        $out = self::REPORTS;
         try {
             $categories = DB::table('k_p_i_categories')->orderBy('id')->get();
             foreach ($categories as $cat) {
@@ -171,11 +180,16 @@ class ReportService
         $out = [];
         foreach ($meta as $id => $branch) {
             $t = $totals->get($id);
+            $total = (float) ($t->total ?? 0);
+            $bankingType = $branch->bankingType?->name ?? '-';
+            $isIfb = str_contains(strtolower($bankingType), 'ifb') || str_contains(strtolower($bankingType), 'islamic');
             $out[] = [
                 'District' => $branch->district?->name ?? '-',
                 'Branch' => $branch->name,
-                'Banking Type' => $branch->bankingType?->name ?? '-',
-                'Total Deposit' => (float) ($t->total ?? 0),
+                'Banking Type' => $bankingType,
+                'Conventional Total' => $isIfb ? 0.0 : $total,
+                'IFB Total' => $isIfb ? $total : 0.0,
+                'Total Deposit' => $total,
                 'New Deposit' => (float) ($t->new_dep ?? 0),
                 'Inflow' => (float) ($t->inflow ?? 0),
                 'Outflow' => (float) ($t->outflow ?? 0),
@@ -321,6 +335,13 @@ class ReportService
                 $value = (float) ($record->v ?? 0);
                 $row[$kpiName] = ($def['cast'] ?? 'float') === 'int' ? (int) $value : $value;
             }
+
+            $row['Total Deposit (ETB)'] = (float) ($row['DEPOSIT'] ?? $row['Total Deposit'] ?? 0);
+            $row['Accounts Opened'] = (int) ($row['ACCOUNT ACTIVATION'] ?? $row['Accounts Opened'] ?? 0);
+            $row['New Accounts'] = (int) ($row['NEW ACCOUNTS'] ?? $row['New Accounts'] ?? 0);
+            $row['FX Generated (ETB)'] = (float) ($row['FCY'] ?? $row['FX Generated (ETB)'] ?? 0);
+            $row['Super App Subs'] = (int) ($row['SUPER APP SUBSCRIPTION'] ?? $row['Super App Subs'] ?? 0);
+
             $out[] = $row;
         }
 

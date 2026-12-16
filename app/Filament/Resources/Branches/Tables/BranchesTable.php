@@ -24,17 +24,20 @@ class BranchesTable
                     ->sortable(false),
 
                     TextColumn::make('name')
-                    ->label('Branch / Outlet')
+                    ->label('Branch / Sub-Branch')
                     ->formatStateUsing(fn ($state, $record) => "{$record->name} ({$record->code})")
                     ->searchable()
                     ->sortable(),
 
+                TextColumn::make('parentBranch.name')
+                    ->label('Main Branch')
+                    ->placeholder('Main Branch')
+                    ->sortable()
+                    ->searchable(),
+
                 TextColumn::make('grade')->searchable()->sortable()->toggleable(isToggledHiddenByDefault: true)
                     ->getStateUsing(fn ($record) => $record->grade ?? '-'),
-                      
 
-                // TextColumn::make('tag')->searchable()->sortable()->toggleable(isToggledHiddenByDefault: true)
-                //   ->getStateUsing(fn ($record) => $record->tag ?? '-'),
                 TextColumn::make('district.name')
                     ->label('District')->sortable()->searchable()
                       ->getStateUsing(fn ($record) => $record->district?->name ?? '-'),
@@ -53,16 +56,16 @@ class BranchesTable
                 //     ->sortable()
                 //     ->toggleable(),
                   
-            ]) ->defaultSort('id', 'desc')
+            ]) ->defaultSort('name', 'asc')
             ->filters([
                 SelectFilter::make('district')
                 ->label('Filter by district office')
                 ->relationship('district', 'name'),
             ])
             ->recordActions([
-                ViewAction::make()->label('Details')->icon('heroicon-m-bars-4')->label('Details'),
-                EditAction::make(),
-                DeleteAction::make(),
+                ViewAction::make()->icon('heroicon-o-eye')->label('Details'),
+                EditAction::make()->icon('heroicon-o-pencil-square'),
+                DeleteAction::make()->icon('heroicon-o-trash'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

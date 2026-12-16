@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\BusinessSegments;
 
-use App\Filament\Resources\BusinessSegments\Pages\CreateBusinessSegment;
-use App\Filament\Resources\BusinessSegments\Pages\EditBusinessSegment;
 use App\Filament\Resources\BusinessSegments\Pages\ListBusinessSegments;
 use App\Filament\Resources\BusinessSegments\Pages\ViewBusinessSegment;
 use App\Filament\Resources\BusinessSegments\Schemas\BusinessSegmentForm;
@@ -24,7 +22,7 @@ class BusinessSegmentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Business Segment';
     protected static ?string $recordTitleAttribute = 'BusinessSegment';
-    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Settings';
 
     public static function form(Schema $schema): Schema
     {
@@ -52,9 +50,7 @@ class BusinessSegmentResource extends Resource
     {
         return [
             'index' => ListBusinessSegments::route('/'),
-           // 'create' => CreateBusinessSegment::route('/create'),
             'view' => ViewBusinessSegment::route('/{record}'),
-            //'edit' => EditBusinessSegment::route('/{record}/edit'),
         ];
     }
 }

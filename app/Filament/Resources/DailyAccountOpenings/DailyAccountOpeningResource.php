@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\DailyAccountOpenings;
 
-use App\Filament\Resources\DailyAccountOpenings\Pages\CreateDailyAccountOpening;
-use App\Filament\Resources\DailyAccountOpenings\Pages\EditDailyAccountOpening;
 use App\Filament\Resources\DailyAccountOpenings\Pages\ListDailyAccountOpenings;
 use App\Filament\Resources\DailyAccountOpenings\Pages\ViewDailyAccountOpening;
 use App\Filament\Resources\DailyAccountOpenings\Schemas\DailyAccountOpeningForm;
@@ -23,7 +21,7 @@ class DailyAccountOpeningResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserPlus;
     protected static ?string $navigationLabel = 'Daily Account Openings';
-    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance';
+    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance Capture';
     protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
@@ -70,9 +68,7 @@ class DailyAccountOpeningResource extends Resource
     {
         return [
             'index' => ListDailyAccountOpenings::route('/'),
-            // 'create' => CreateDailyAccountOpening::route('/create'),
             'view' => ViewDailyAccountOpening::route('/{record}'),
-            // 'edit' => EditDailyAccountOpening::route('/{record}/edit'),
         ];
     }
 }

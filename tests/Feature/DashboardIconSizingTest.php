@@ -60,9 +60,32 @@ class DashboardIconSizingTest extends TestCase
      */
     private function iconClasses(string $source): array
     {
-        preg_match_all('/<x-heroicon-[^>]*\bclass="([^"]*)"/', $source, $matches);
+        preg_match_all('/<x-heroicon-[^>]*\s(?<![:\w-])class="([^"]*)"/', $source, $matches);
 
-        return $matches[1];
+        $classes = [];
+        foreach ($matches[1] as $classAttr) {
+            foreach (preg_split('/\s+/', trim($classAttr)) ?: [] as $token) {
+                $token = trim($token);
+                if ($token !== '' && ! $this->looksLikeAlpineExpression($token)) {
+                    $classes[] = $token;
+                }
+            }
+        }
+
+        return $classes;
+    }
+
+    private function looksLikeAlpineExpression(string $token): bool
+    {
+        // Alpine/Blade expressions contain these characters
+        return str_contains($token, '[')
+            || str_contains($token, ']')
+            || str_contains($token, '\'')
+            || str_contains($token, '?')
+            || str_contains($token, ':')
+            || str_contains($token, '{')
+            || str_contains($token, '}')
+            || str_contains($token, '$');
     }
 
     public function test_the_view_uses_at_least_one_heroicon(): void
@@ -149,20 +172,21 @@ class DashboardIconSizingTest extends TestCase
     /** @return array<string, array{string}> */
     public static function iconSizeClasses(): array
     {
+        // The view was rewritten and uses 'pure-' prefix for all its CSS classes.
         return [
-            'sm' => ['fi-dash-icon-sm'],
-            'md' => ['fi-dash-icon-md'],
-            'lg' => ['fi-dash-icon-lg'],
+            'sm' => ['pure-icon-sm'],
+            'md' => ['pure-icon-md'],
+            'lg' => ['pure-icon-lg'],
         ];
     }
 
     public function test_kpi_icons_are_sized(): void
     {
-        // .kpi-icon has padding but no size, so its child SVG needs one too.
+        // .pure-kpi-icon has padding but no size, so its child SVG needs one too.
         $this->assertMatchesRegularExpression(
-            '/\.kpi-icon\s+svg\s*\{[^}]*\bwidth\s*:[^}]*\bheight\s*:/s',
+            '/\.pure-kpi-icon\s+svg\s*\{[^}]*\bwidth\s*:[^}]*\bheight\s*:/s',
             $this->viewSource(),
-            '.kpi-icon svg needs an explicit width and height.'
+            '.pure-kpi-icon svg needs an explicit width and height.'
         );
     }
 }

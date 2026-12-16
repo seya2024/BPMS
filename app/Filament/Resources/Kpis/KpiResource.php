@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Kpis;
 
-use App\Filament\Resources\Kpis\Pages\CreateKpi;
-use App\Filament\Resources\Kpis\Pages\EditKpi;
 use App\Filament\Resources\Kpis\Pages\ListKpis;
 use App\Filament\Resources\Kpis\Pages\ViewKpi;
 use App\Filament\Resources\Kpis\Schemas\KpiForm;
@@ -25,7 +23,7 @@ class KpiResource extends Resource
    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'List of KPIs ';
     protected static ?string $recordTitleAttribute = 'KPI';
-    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'KPI & Targets';
 
     public static function form(Schema $schema): Schema
     {
@@ -61,9 +59,7 @@ public static function table(Table $table): Table
     {
         return [
             'index' => ListKpis::route('/'),
-           // 'create' => CreateKpi::route('/create'),
             'view' => ViewKpi::route('/{record}'),
-           // 'edit' => EditKpi::route('/{record}/edit'),
         ];
     }
 }

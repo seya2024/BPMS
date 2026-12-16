@@ -8,6 +8,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use App\Helpers\FinancialHelper;
 
@@ -17,36 +18,43 @@ class DistrictsTable
     {
         return $table
             ->columns([
-                TextColumn::make('serial')
-                    ->label('#')
-                    ->state(fn ($record, $rowLoop) => $rowLoop->iteration)
-                    ->sortable(false),
-
                 TextColumn::make('name')
-                    ->label('Name')
-                    ->searchable(),
-
-                TextColumn::make('location_type')
-                    ->label('Location Type')
-                    ->sortable()
+                    ->label('District')
                     ->searchable()
-                    ->formatStateUsing(fn ($state) => $state ?? '-'),
+                    ->weight('bold')
+                    ->description(fn ($record) => $record->location_type ?? 'Unclassified'),
 
                 TextColumn::make('branches_count')
                     ->label('Branches')
                     ->counts('branches')
-                    ->formatStateUsing(fn ($state, $record) =>
-                        is_null($record->location_type) ? '-' : max($state - 0, 0)
-                    ),
+                    ->badge(),
+
+                TextColumn::make('location_type')
+                    ->label('Classification')
+                    ->badge()
+                    ->color(fn ($state) => $state === 'City' ? 'info' : 'success')
+                    ->sortable(),
             ])
+            ->filters([
+                SelectFilter::make('location_type')
+                    ->label('Classification')
+                    ->options([
+                        'City' => 'City',
+                        'Upcountry' => 'Upcountry',
+                    ])
+                    ->default(null),
+            ])
+            ->groups([
+                'location_type',
+            ])
+            ->defaultGroup('location_type')->collapsed()
+            ->defaultSort('name')
             ->recordActions([
-                ViewAction::make()
-                    ->icon('heroicon-m-bars-4')
-                    ->label('Details'),
+                ViewAction::make()->icon('heroicon-o-eye')->label('Details'),
 
-                EditAction::make(),
+                EditAction::make()->icon('heroicon-o-pencil-square'),
 
-                DeleteAction::make(),
+                DeleteAction::make()->icon('heroicon-o-trash'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

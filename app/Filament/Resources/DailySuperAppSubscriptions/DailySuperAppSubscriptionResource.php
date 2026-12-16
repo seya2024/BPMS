@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\DailySuperAppSubscriptions;
 
-use App\Filament\Resources\DailySuperAppSubscriptions\Pages\CreateDailySuperAppSubscription;
-use App\Filament\Resources\DailySuperAppSubscriptions\Pages\EditDailySuperAppSubscription;
 use App\Filament\Resources\DailySuperAppSubscriptions\Pages\ListDailySuperAppSubscriptions;
 use App\Filament\Resources\DailySuperAppSubscriptions\Pages\ViewDailySuperAppSubscription;
 use App\Filament\Resources\DailySuperAppSubscriptions\Schemas\DailySuperAppSubscriptionForm;
@@ -24,7 +22,7 @@ class DailySuperAppSubscriptionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
     protected static ?string $navigationLabel = 'Super App Subscriptions';
     protected static ?string $recordTitleAttribute = 'DailySuperAppSubscription';
-    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance';
+    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance Capture';
 
     public static function form(Schema $schema): Schema
     {
@@ -68,9 +66,7 @@ class DailySuperAppSubscriptionResource extends Resource
     {
         return [
             'index' => ListDailySuperAppSubscriptions::route('/'),
-            // 'create' => CreateDailySuperAppSubscription::route('/create'),
             'view' => ViewDailySuperAppSubscription::route('/{record}'),
-            // 'edit' => EditDailySuperAppSubscription::route('/{record}/edit'),
         ];
     }
 }

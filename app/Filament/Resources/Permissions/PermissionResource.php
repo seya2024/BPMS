@@ -20,7 +20,7 @@ class PermissionResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
     protected static ?string $navigationLabel = 'Permissions';
-    protected static string|\UnitEnum|null $navigationGroup = 'User Management';
+    protected static string|\UnitEnum|null $navigationGroup = 'Administration';
     protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema

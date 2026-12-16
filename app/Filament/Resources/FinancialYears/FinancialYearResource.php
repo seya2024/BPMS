@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\FinancialYears;
 
-use App\Filament\Resources\FinancialYears\Pages\CreateFinancialYear;
-use App\Filament\Resources\FinancialYears\Pages\EditFinancialYear;
 use App\Filament\Resources\FinancialYears\Pages\ListFinancialYears;
 use App\Filament\Resources\FinancialYears\Pages\ViewFinancialYear;
 use App\Filament\Resources\FinancialYears\Schemas\FinancialYearForm;
@@ -25,7 +23,7 @@ class FinancialYearResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Financial Year';
     protected static ?string $recordTitleAttribute = 'FinancialYear';
-    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Settings';
 
     public static function form(Schema $schema): Schema
     {
@@ -69,9 +67,7 @@ class FinancialYearResource extends Resource
     {
         return [
             'index' => ListFinancialYears::route('/'),
-          //  'create' => CreateFinancialYear::route('/create'),
             'view' => ViewFinancialYear::route('/{record}'),
-          //  'edit' => EditFinancialYear::route('/{record}/edit'),
         ];
     }
 }

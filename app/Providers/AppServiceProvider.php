@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Super Admin has root access - bypass all permission checks
         Gate::before(function ($user, $ability) {
-            if (method_exists($user, 'hasRole') && $user->hasRole('super_admin')) {
+            if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['super_admin', 'super-admin'])) {
                 return true;
             }
         });

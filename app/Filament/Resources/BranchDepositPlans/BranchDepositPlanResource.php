@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\BranchDepositPlans;
 
-use App\Filament\Resources\BranchDepositPlans\Pages\CreateBranchDepositPlan;
-use App\Filament\Resources\BranchDepositPlans\Pages\EditBranchDepositPlan;
 use App\Filament\Resources\BranchDepositPlans\Pages\ListBranchDepositPlans;
 use App\Filament\Resources\BranchDepositPlans\Pages\ViewBranchDepositPlan;
 use App\Filament\Resources\BranchDepositPlans\Schemas\BranchDepositPlanForm;
@@ -25,7 +23,7 @@ class BranchDepositPlanResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Branch Deposit Plan';
     protected static ?string $recordTitleAttribute = 'BranchDepositPlan';
-    protected static string|\UnitEnum|null $navigationGroup = 'Cascading Targets';
+    protected static string|\UnitEnum|null $navigationGroup = 'Planning & Cascading Targets';
 
     public static function form(Schema $schema): Schema
     {
@@ -69,9 +67,7 @@ class BranchDepositPlanResource extends Resource
     {
         return [
             'index' => ListBranchDepositPlans::route('/'),
-           // 'create' => CreateBranchDepositPlan::route('/create'),
             'view' => ViewBranchDepositPlan::route('/{record}'),
-           // 'edit' => EditBranchDepositPlan::route('/{record}/edit'),
         ];
     }
 }

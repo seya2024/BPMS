@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\AnnualDepositPlans;
 
-use App\Filament\Resources\AnnualDepositPlans\Pages\CreateAnnualDepositPlan;
-use App\Filament\Resources\AnnualDepositPlans\Pages\EditAnnualDepositPlan;
 use App\Filament\Resources\AnnualDepositPlans\Pages\ListAnnualDepositPlans;
 use App\Filament\Resources\AnnualDepositPlans\Pages\ViewAnnualDepositPlan;
 use App\Filament\Resources\AnnualDepositPlans\Schemas\AnnualDepositPlanForm;
@@ -25,7 +23,7 @@ class AnnualDepositPlanResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Deposit Plan';
     protected static ?string $recordTitleAttribute = 'AnnualDepositPlan';
-    protected static string|\UnitEnum|null $navigationGroup = 'Planning';
+    protected static string|\UnitEnum|null $navigationGroup = 'Planning & Cascading Targets';
     
 
     public static function form(Schema $schema): Schema
@@ -74,9 +72,7 @@ class AnnualDepositPlanResource extends Resource
     {
         return [
             'index' => ListAnnualDepositPlans::route('/'),
-           // 'create' => CreateAnnualDepositPlan::route('/create'),
             'view' => ViewAnnualDepositPlan::route('/{record}'),
-           // 'edit' => EditAnnualDepositPlan::route('/{record}/edit'),
         ];
     }
 }

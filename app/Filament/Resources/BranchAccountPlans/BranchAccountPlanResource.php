@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\BranchAccountPlans;
 
-use App\Filament\Resources\BranchAccountPlans\Pages\CreateBranchAccountPlan;
-use App\Filament\Resources\BranchAccountPlans\Pages\EditBranchAccountPlan;
 use App\Filament\Resources\BranchAccountPlans\Pages\ListBranchAccountPlans;
 use App\Filament\Resources\BranchAccountPlans\Pages\ViewBranchAccountPlan;
 use App\Filament\Resources\BranchAccountPlans\Schemas\BranchAccountPlanForm;
@@ -25,7 +23,7 @@ class BranchAccountPlanResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Branch Account Plan';
     protected static ?string $recordTitleAttribute = 'BranchAccountPlan';
-    protected static string|\UnitEnum|null $navigationGroup = 'Cascading Targets';
+    protected static string|\UnitEnum|null $navigationGroup = 'Planning & Cascading Targets';
 
     public static function form(Schema $schema): Schema
     {
@@ -74,9 +72,7 @@ public static function table(Table $table): Table
     {
         return [
             'index' => ListBranchAccountPlans::route('/'),
-            //'create' => CreateBranchAccountPlan::route('/create'),
             'view' => ViewBranchAccountPlan::route('/{record}'),
-           // 'edit' => EditBranchAccountPlan::route('/{record}/edit'),
         ];
     }
 }

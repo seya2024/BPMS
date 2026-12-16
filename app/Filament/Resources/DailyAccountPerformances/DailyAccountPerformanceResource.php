@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\DailyAccountPerformances;
 
-use App\Filament\Resources\DailyAccountPerformances\Pages\CreateDailyAccountPerformance;
-use App\Filament\Resources\DailyAccountPerformances\Pages\EditDailyAccountPerformance;
 use App\Filament\Resources\DailyAccountPerformances\Pages\ListDailyAccountPerformances;
 use App\Filament\Resources\DailyAccountPerformances\Pages\ViewDailyAccountPerformance;
 use App\Filament\Resources\DailyAccountPerformances\Schemas\DailyAccountPerformanceForm;
@@ -26,7 +24,7 @@ class DailyAccountPerformanceResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Daily Account Status';
     protected static ?string $recordTitleAttribute = 'DailyAccountPerformance';
-    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance';
+    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance Capture';
     
 
 
@@ -72,9 +70,7 @@ class DailyAccountPerformanceResource extends Resource
     {
         return [
             'index' => ListDailyAccountPerformances::route('/'),
-           // 'create' => CreateDailyAccountPerformance::route('/create'),
             'view' => ViewDailyAccountPerformance::route('/{record}'),
-            //'edit' => EditDailyAccountPerformance::route('/{record}/edit'),
         ];
     }
 }

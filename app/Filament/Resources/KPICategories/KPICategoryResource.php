@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\KPICategories;
 
-use App\Filament\Resources\KPICategories\Pages\CreateKPICategory;
-use App\Filament\Resources\KPICategories\Pages\EditKPICategory;
 use App\Filament\Resources\KPICategories\Pages\ListKPICategories;
 use App\Filament\Resources\KPICategories\Pages\ViewKPICategory;
 use App\Filament\Resources\KPICategories\Schemas\KPICategoryForm;
@@ -24,7 +22,7 @@ class KPICategoryResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'KPI Category';
     protected static ?string $recordTitleAttribute = 'KPICategory';
-    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'KPI & Targets';
 
     public static function form(Schema $schema): Schema
     {
@@ -55,9 +53,7 @@ class KPICategoryResource extends Resource
     {
         return [
             'index' => ListKPICategories::route('/'),
-            //'create' => CreateKPICategory::route('/create'),
             'view' => ViewKPICategory::route('/{record}'),
-            //'edit' => EditKPICategory::route('/{record}/edit'),
         ];
     }
 }

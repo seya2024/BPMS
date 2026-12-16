@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\DailyDepositPerformances;
 
-use App\Filament\Resources\DailyDepositPerformances\Pages\CreateDailyDepositPerformance;
-use App\Filament\Resources\DailyDepositPerformances\Pages\EditDailyDepositPerformance;
 use App\Filament\Resources\DailyDepositPerformances\Pages\ListDailyDepositPerformances;
 use App\Filament\Resources\DailyDepositPerformances\Pages\ViewDailyDepositPerformance;
 use App\Filament\Resources\DailyDepositPerformances\Schemas\DailyDepositPerformanceForm;
@@ -25,7 +23,7 @@ class DailyDepositPerformanceResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Daily Deposit Status';
     protected static ?string $recordTitleAttribute = 'DailyDepositPerformance';
-    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance';
+    protected static string|\UnitEnum|null $navigationGroup = 'Branch Performance Capture';
 
 
     public static function form(Schema $schema): Schema
@@ -70,9 +68,7 @@ class DailyDepositPerformanceResource extends Resource
     {
         return [
             'index' => ListDailyDepositPerformances::route('/'),
-            // 'create' => CreateDailyDepositPerformance::route('/create'),
             'view' => ViewDailyDepositPerformance::route('/{record}'),
-            // 'edit' => EditDailyDepositPerformance::route('/{record}/edit'),
         ];
     }
 }

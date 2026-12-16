@@ -61,8 +61,19 @@ class UserInfolist
                     ->schema([
                         Grid::make(2)
                             ->schema([
+                                TextEntry::make('working_unit_type')
+                                    ->label('Working Unit')
+                                    ->badge()
+                                    ->default('Unassigned'),
+
+                                TextEntry::make('outlet.name')
+                                    ->label('Outlet / Sub-Branch')
+                                    ->badge()
+                                    ->color('info')
+                                    ->default('Unassigned'),
+
                                 TextEntry::make('primaryBranch.name')
-                                    ->label('Primary Branch')
+                                    ->label('Main Branch')
                                     ->badge()
                                     ->color('info')
                                     ->default('Unassigned'),

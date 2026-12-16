@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Branches;
 
-use App\Filament\Resources\Branches\Pages\CreateBranch;
-use App\Filament\Resources\Branches\Pages\EditBranch;
 use App\Filament\Resources\Branches\Pages\ListBranches;
 use App\Filament\Resources\Branches\Pages\ViewBranch;
 use App\Filament\Resources\Branches\Schemas\BranchForm;
@@ -24,7 +22,7 @@ class BranchResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'List of Branches';
     protected static ?string $recordTitleAttribute = 'Branch';
-    protected static string|\UnitEnum|null $navigationGroup = 'Organizational Unit';
+    protected static string|\UnitEnum|null $navigationGroup = 'Organization';
 
 
     public static function form(Schema $schema): Schema
@@ -59,7 +57,7 @@ public static function table(Table $table): Table
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\SubBranchesRelationManager::class,
         ];
     }
 
@@ -67,9 +65,7 @@ public static function table(Table $table): Table
     {
         return [
             'index' => ListBranches::route('/'),
-           // 'create' => CreateBranch::route('/create'),
             'view' => ViewBranch::route('/{record}'),
-           // 'edit' => EditBranch::route('/{record}/edit'),
         ];
     }
 }

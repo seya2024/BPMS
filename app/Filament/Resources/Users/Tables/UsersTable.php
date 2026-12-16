@@ -43,8 +43,21 @@ class UsersTable
                     ->default('None')
                     ->toggleable(),
 
+                TextColumn::make('working_unit_type')
+                    ->label('Working Unit')
+                    ->badge()
+                    ->default('Unassigned')
+                    ->toggleable(),
+
+                TextColumn::make('outlet.name')
+                    ->label('Outlet / Sub-Branch')
+                    ->badge()
+                    ->color('info')
+                    ->default('Unassigned')
+                    ->toggleable(),
+
                 TextColumn::make('primaryBranch.name')
-                    ->label('Branch')
+                    ->label('Main Branch')
                     ->badge()
                     ->color('info')
                     ->default('Unassigned')
@@ -63,22 +76,6 @@ class UsersTable
 
                 TextColumn::make('job_title')
                     ->label('Job Title')
-                    ->toggleable(),
-
-                TextColumn::make('permissions')
-                    ->label('Permissions')
-                    ->badge()
-                    ->formatStateUsing(function ($record) {
-                        $directPermissions = $record->getDirectPermissions()->pluck('name');
-                        $groupPermissions = $record->getGroupPermissions();
-                        $allPermissions = $directPermissions->merge($groupPermissions)->unique();
-
-                        if ($allPermissions->isEmpty()) {
-                            return 'No permissions';
-                        }
-
-                        return $allPermissions->take(3)->join(', ') . ($allPermissions->count() > 3 ? '...' : '');
-                    })
                     ->toggleable(),
 
                 IconColumn::make('is_active')
@@ -114,6 +111,7 @@ class UsersTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('name','asc')
             ->filters([
                 SelectFilter::make('group_id')
                     ->label('Group')

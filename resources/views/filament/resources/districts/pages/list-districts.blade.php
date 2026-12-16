@@ -1,0 +1,75 @@
+<x-filament-panels::page>
+    <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+                @foreach(['all' => 'All Districts', 'City' => 'City', 'Upcountry' => 'Upcountry'] as $value => $label)
+                    <x-filament::button
+                        wire:click="setClassification('{{ $value }}')"
+                        :color="$classification === $value ? 'primary' : 'gray'"
+                        :outlined="$classification !== $value"
+                        size="sm"
+                    >
+                        {{ $label }}
+                    </x-filament::button>
+                @endforeach
+            </div>
+            <div style="font-size:13px;color:#6b7280;">{{ $this->getDistrictCards()->count() }} districts</div>
+        </div>
+
+        @if($viewMode === 'grid')
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;" class="district-grid-cards">
+                @foreach($this->getDistrictCards() as $district)
+                    <div style="display:block;position:relative;overflow:hidden;border:0.5px solid #e5e7eb;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:0;box-shadow:0 10px 25px rgba(15,23,42,.06);transition:transform .18s ease, box-shadow .18s ease;">
+                        <div style="height:6px;background:linear-gradient(90deg,#2563eb 0%,#0ea5e9 100%);"></div>
+                        <a href="{{ \App\Filament\Resources\Districts\DistrictResource::getUrl('edit', ['record' => $district]) }}"
+                           title="Edit"
+                           style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:10px;background:#fff;border:0.5px solid #e5e7eb;color:#475569;display:flex;align-items:center;justify-content:center;z-index:2;text-decoration:none;">
+                            <x-filament::icon icon="heroicon-o-pencil-square" class="h-4 w-4" />
+                        </a>
+                        <a href="{{ \App\Filament\Resources\Districts\DistrictResource::getUrl('view', ['record' => $district]) }}" style="display:block;padding:22px;text-decoration:none;">
+                            <div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-right:34px;">
+                                <div>
+                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">
+                                        {{ $district->location_type ?? 'Unclassified' }}
+                                    </div>
+                                    <div style="margin-top:14px;font-size:22px;line-height:1.2;font-weight:800;color:#0f172a;">{{ $district->name }}</div>
+                                    <div style="margin-top:6px;font-size:13px;color:#64748b;">District performance overview</div>
+                                </div>
+                                <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(37,99,235,.25);flex-shrink:0;">
+                                    <x-filament::icon icon="heroicon-o-building-office-2" class="h-5 w-5" />
+                                </div>
+                            </div>
+
+                            <div style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+                                <div style="background:#ffffff;border:0.5px solid #eef2f7;border-radius:16px;padding:14px;">
+                                    <div style="font-size:12px;color:#64748b;font-weight:600;">Branches</div>
+                                    <div style="margin-top:8px;font-size:28px;line-height:1;font-weight:800;color:#0f172a;">{{ $district->branches_count }}</div>
+                                </div>
+                                <div style="background:#ffffff;border:0.5px solid #eef2f7;border-radius:16px;padding:14px;">
+                                    <div style="font-size:12px;color:#64748b;font-weight:600;">No. of Employees</div>
+                                    <div style="margin-top:8px;font-size:28px;line-height:1;font-weight:800;color:#0f172a;">{{ $district->employees_count ?? 0 }}</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                                <div style="font-size:12px;color:#64748b;">Click to view branches & details</div>
+                                <div class="district-open-cta" style="font-size:13px;font-weight:700;color:#2563eb;">Open →</div>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+            <style>
+                .district-grid-cards > div { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+                .district-grid-cards > div:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 22px 40px rgba(37,99,235,.14); border-color:#93c5fd !important; }
+                .district-grid-cards > div:hover .district-open-cta { transform: translateX(4px); }
+                .district-open-cta { transition: transform .2s ease; display:inline-block; }
+                @media (max-width: 1400px) { .district-grid-cards { grid-template-columns: repeat(3,minmax(0,1fr)) !important; } }
+                @media (max-width: 1024px) { .district-grid-cards { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }
+                @media (max-width: 640px) { .district-grid-cards { grid-template-columns: repeat(1,minmax(0,1fr)) !important; } }
+            </style>
+        @else
+            {{ $this->table }}
+        @endif
+    </div>
+</x-filament-panels::page>

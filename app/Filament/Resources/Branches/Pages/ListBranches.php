@@ -14,8 +14,7 @@ class ListBranches extends ListRecords
     {
         return [
     
-               CreateAction::make()->createAnother(true)->label('Add New District')
-                ->createAnother(true)
+               CreateAction::make()->createAnother(true)->label('Add New Branch')
                 ->icon('heroicon-o-plus')
                  ->outlined()
                  ->size('sm')

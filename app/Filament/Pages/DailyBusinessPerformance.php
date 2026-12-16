@@ -20,7 +20,7 @@ class DailyBusinessPerformance extends Page
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chart-bar';
     protected static ?string $navigationLabel = 'Follow Up';
     protected static ?string $title = 'Daily Business Performance';
-        protected static string | \UnitEnum | null $navigationGroup = 'Reportings';
+        protected static string | \UnitEnum | null $navigationGroup = 'Reports & Analytics';
     // Filament\Pages\Page declares this as `protected string $view` - NOT static.
     // Redeclaring it as static is a fatal error, and because Filament resolves
     // every panel page at boot it takes down the whole panel, /admin/login

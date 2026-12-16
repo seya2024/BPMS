@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -36,9 +37,15 @@ class User extends Authenticatable implements FilamentUser
         'last_login_ip',
         'failed_login_attempts',
         'branch_id',
+        'outlet_id',
         'district_id',
+        'working_unit_type',
         'department',
+        'department_id',
         'job_title',
+        'job_position_id',
+        'supervisor_id',
+        'employee_number',
         'phone',
         'mfa_enabled',
         'mfa_secret',
@@ -125,6 +132,51 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(AnnualPlan::class, 'approved_by');
     }
 
+    public function departmentModel(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function outlet(): BelongsTo
+    {
+        return $this->belongsTo(Outlet::class, 'outlet_id');
+    }
+
+    public function jobPosition(): BelongsTo
+    {
+        return $this->belongsTo(JobPosition::class, 'job_position_id');
+    }
+
+    public function employeePositions(): HasMany
+    {
+        return $this->hasMany(EmployeePosition::class, 'employee_id')->latest('effective_from');
+    }
+
+    public function currentEmployeePosition(): HasOne
+    {
+        return $this->hasOne(EmployeePosition::class, 'employee_id')->where('is_current', true)->latest('effective_from');
+    }
+
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'supervisor_id');
+    }
+
+    public function directReports(): HasMany
+    {
+        return $this->hasMany(User::class, 'supervisor_id');
+    }
+
+    public function employeeKpiAssignments(): HasMany
+    {
+        return $this->hasMany(EmployeeKpiAssignment::class, 'employee_id');
+    }
+
+    public function dailyPerformanceReports(): HasMany
+    {
+        return $this->hasMany(DailyPerformanceReport::class, 'employee_id');
+    }
+
     // Permission helpers
     public function hasGroupPermission(string $permission): bool
     {
@@ -160,11 +212,21 @@ class User extends Authenticatable implements FilamentUser
 
     public function hasPermissionTo($permission, $guardName = null): bool
     {
+        // Super admin has root access: bypass all permission checks.
+        if ($this->hasAnyRole(['super_admin', 'super-admin'])) {
+            return true;
+        }
+
         if ($this->traitHasPermissionTo($permission, $guardName)) {
             return true;
         }
 
         return $this->hasGroupPermission($permission);
+    }
+
+    public function isRoot(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'super-admin', 'admin']);
     }
 
     // Status helpers
