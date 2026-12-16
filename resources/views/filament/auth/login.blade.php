@@ -532,15 +532,7 @@
                     @if($brandLogo)
                         <img src="{{ $brandLogo }}" alt="Dashen Bank logo">
                     @endif
-                    <div class="bpms-app-id">
-                        <span class="bpms-app-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" width="22" height="22" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M4 19h16M7 16V9m5 7V5m5 11v-7" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M7 9l5-4 5 4" stroke="#023E8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                        <span class="app-name">BPMS</span>
-                    </div>
+
                     <div class="app-sub">Branch Performance Management System</div>
                 </div>
 
