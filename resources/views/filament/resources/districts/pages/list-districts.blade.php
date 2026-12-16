@@ -26,34 +26,34 @@
                            style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;color:#2563eb;display:flex;align-items:center;justify-content:center;z-index:5;text-decoration:none;box-shadow:0 2px 6px rgba(15,23,42,.08);">
                             <x-filament::icon icon="heroicon-o-pencil-square" class="h-4 w-4" />
                         </a>
-                        <a href="{{ \App\Filament\Resources\Districts\DistrictResource::getUrl('view', ['record' => $district]) }}" style="display:block;padding:22px;text-decoration:none;">
+                        <a href="{{ \App\Filament\Resources\Districts\DistrictResource::getUrl('view', ['record' => $district]) }}" style="display:block;padding:18px;text-decoration:none;">
                             <div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-right:34px;">
                                 <div>
-                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">
+                                    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">
                                         {{ $district->location_type ?? 'Unclassified' }}
                                     </div>
-                                    <div style="margin-top:14px;font-size:22px;line-height:1.2;font-weight:800;color:#0f172a;">{{ $district->name }}</div>
-                                    <div style="margin-top:6px;font-size:13px;color:#64748b;">District performance overview</div>
+                                    <div style="margin-top:10px;font-size:18px;line-height:1.2;font-weight:800;color:#0f172a;">{{ $district->name }}</div>
+                                    <div style="margin-top:6px;font-size:11px;color:#64748b;">District performance overview</div>
                                 </div>
-                                <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(37,99,235,.25);flex-shrink:0;">
+                                <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(37,99,235,.25);flex-shrink:0;">
                                     <x-filament::icon icon="heroicon-o-building-office-2" class="h-5 w-5" />
                                 </div>
                             </div>
 
-                            <div style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
-                                <div style="background:#ffffff;border:0.5px solid #eef2f7;border-radius:16px;padding:14px;">
-                                    <div style="font-size:12px;color:#64748b;font-weight:600;">Branches</div>
-                                    <div style="margin-top:8px;font-size:28px;line-height:1;font-weight:800;color:#0f172a;">{{ $district->branches_count }}</div>
+                            <div style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+                                <div style="background:#ffffff;border:0.5px solid #eef2f7;border-radius:16px;padding:12px;">
+                                    <div style="font-size:11px;color:#64748b;font-weight:600;">Branches</div>
+                                    <div style="margin-top:8px;font-size:22px;line-height:1;font-weight:800;color:#0f172a;">{{ $district->branches_count }}</div>
                                 </div>
-                                <div style="background:#ffffff;border:0.5px solid #eef2f7;border-radius:16px;padding:14px;">
-                                    <div style="font-size:12px;color:#64748b;font-weight:600;">No. of Employees</div>
-                                    <div style="margin-top:8px;font-size:28px;line-height:1;font-weight:800;color:#0f172a;">{{ $district->employees_count ?? 0 }}</div>
+                                <div style="background:#ffffff;border:0.5px solid #eef2f7;border-radius:16px;padding:12px;">
+                                    <div style="font-size:11px;color:#64748b;font-weight:600;">No. of Employees</div>
+                                    <div style="margin-top:8px;font-size:22px;line-height:1;font-weight:800;color:#0f172a;">{{ $district->employees_count ?? 0 }}</div>
                                 </div>
                             </div>
 
-                            <div style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                                <div style="font-size:12px;color:#64748b;">Click to view branches & details</div>
-                                <div class="district-open-cta" style="font-size:13px;font-weight:700;color:#2563eb;">Open →</div>
+                            <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                                <div style="font-size:11px;color:#64748b;">Click to view branches & details</div>
+                                <div class="district-open-cta" style="font-size:12px;font-weight:700;color:#2563eb;">Open →</div>
                             </div>
                         </a>
                     </div>
