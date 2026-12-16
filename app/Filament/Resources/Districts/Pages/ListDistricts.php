@@ -41,16 +41,17 @@ class ListDistricts extends ListRecords
         return Action::make('editDistrict')
             ->label('Edit')
             ->modalHeading('Edit District')
-            ->fillForm(fn (array $arguments): array => District::query()->whereKey($arguments['record'])->first()?->only(['name','location_type']) ?? [])
+            ->modalWidth('md')
+            ->fillForm(fn (array $arguments): array => District::query()->whereKey($arguments['record'] ?? null)?->first()?->only(['name','location_type']) ?? [])
             ->form([
                 TextInput::make('name')->label('Name')->required()->maxLength(255),
                 Select::make('location_type')->label('Classification')->options([
                     'City' => 'City',
                     'Upcountry' => 'Upcountry',
-                ])->required(),
+                ])->required()->native(false),
             ])
             ->action(function (array $data, array $arguments): void {
-                District::query()->whereKey($arguments['record'])->update($data);
+                District::query()->whereKey($arguments['record'] ?? null)->update($data);
             });
     }
 
