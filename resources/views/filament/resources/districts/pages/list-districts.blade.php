@@ -21,6 +21,7 @@
         </div>
 
         <div x-show="viewMode === 'grid'">
+            <div style="border:0.5px solid #e5e7eb;border-radius:20px;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,.04);">
             <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;" class="district-grid-cards">
                 @foreach($this->getDistrictCards() as $district)
                     <div style="display:block;position:relative;overflow:hidden;border:0.5px solid #e5e7eb;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:0;box-shadow:0 10px 25px rgba(15,23,42,.06);transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;">
@@ -62,6 +63,7 @@
                         </a>
                     </div>
                 @endforeach
+            </div>
             </div>
             <style>
                 .district-grid-cards > div:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 22px 40px rgba(37,99,235,.14); border-color:#93c5fd !important; }
