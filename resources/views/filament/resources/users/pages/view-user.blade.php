@@ -50,7 +50,7 @@
         <div class="ep-grid">
             <aside class="ep-card ep-side">
                 <div class="ep-avatar">
-                    <img src="{{ $photo }}" alt="{{ $fullName }}">
+                    <img src="{{ $photo }}" alt="{{ $fullName }}" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode(trim(($r->first_name ?? '') . ' ' . ($r->father_name ?? ''))) }}&background=2563EB&color=fff&size=256';">
                     <div class="ep-name">{{ $fullName }}</div>
                     <div class="ep-muted">{{ $r->email ?? '-' }}</div>
                 </div>
