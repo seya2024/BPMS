@@ -17,8 +17,7 @@ class ViewUser extends ViewRecord
     protected string $view = 'filament.resources.users.pages.view-user';
 
     public $credential_email;
-    public $credential_password;
-    public $credential_password_confirmation;
+    public $generated_password = null;
 
     public $assignment_district_id;
     public $assignment_branch_id;
@@ -44,20 +43,19 @@ class ViewUser extends ViewRecord
     {
         $data = $this->validate([
             'credential_email' => 'required|email|max:255|unique:users,email,' . $this->record->id,
-            'credential_password' => 'nullable|min:8|same:credential_password_confirmation',
-            'credential_password_confirmation' => 'nullable',
         ]);
 
-        $payload = ['email' => $data['credential_email']];
-        if (!empty($data['credential_password'])) {
-            $payload['password'] = $data['credential_password']; // hashed by model cast
-            $payload['must_change_password'] = true;
-        }
+        $password = strtoupper(str()->random(8));
+        $this->record->update([
+            'email' => $data['credential_email'],
+            'password' => $password, // hashed by model cast
+            'must_change_password' => true,
+            'is_active' => true,
+            'status' => $this->record->status ?: 'active',
+        ]);
 
-        $this->record->update($payload);
-        $this->credential_password = null;
-        $this->credential_password_confirmation = null;
-        \App\Filament\Support\Notify::done('Credential saved', 'Account credential updated for ' . ($this->record->name ?? 'employee') . '.');
+        $this->generated_password = $password;
+        \App\Filament\Support\Notify::done('Account created', 'OTP password generated for ' . ($this->record->name ?? 'employee') . '. Share it securely.');
         $this->record->refresh();
     }
 

@@ -295,16 +295,16 @@
                             </div>
                             <div class="ep-field">
                                 <div class="ep-field-k">Password</div>
-                                <input type="password" wire:model="credential_password" placeholder="Enter password" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                                @error('credential_password') <div style="margin-top:6px;font-size:12px;color:#dc2626;">{{ $message }}</div> @enderror
-                            </div>
-                            <div class="ep-field">
-                                <div class="ep-field-k">Confirm Password</div>
-                                <input type="password" wire:model="credential_password_confirmation" placeholder="Confirm password" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                <input type="text" value="Auto generated OTP" disabled style="width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;">
                             </div>
                         </div>
-                        <div style="margin-top:14px;">
-                            <button type="submit" style="padding:10px 16px;border-radius:10px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Create / Update Account</button>
+                        <div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <button type="submit" style="padding:10px 16px;border-radius:10px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Generate OTP / Create Account</button>
+                            @if($this->generated_password)
+                                <div style="padding:10px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:13px;">
+                                    Generated OTP: <strong>{{ $this->generated_password }}</strong>
+                                </div>
+                            @endif
                         </div>
                     </form>
                 </div>
