@@ -557,6 +557,12 @@
                     <form wire:submit="authenticate" class="grid gap-y-6">
                         {{ $this->form }}
 
+                        @if (filament()->hasPasswordReset())
+                            <div style="margin-top:-6px;text-align:right;">
+                                <a href="{{ filament()->getRequestPasswordResetUrl() }}" style="font-size:13px;font-weight:600;color:#2563EB;text-decoration:none;">Forgot password?</a>
+                            </div>
+                        @endif
+
                         <button type="submit" class="bpms-submit" wire:loading.attr="disabled" wire:target="authenticate">
                             <svg wire:loading wire:target="authenticate" style="width:18px;height:18px;animation:bpms-spin 1s linear infinite;" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"></circle>
