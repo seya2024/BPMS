@@ -36,7 +36,7 @@
                 <div style="border-top:0.5px solid #e5e7eb;"></div>
                 <div style="padding:18px;">
 
-                @if($viewMode === 'grid')
+                @if($this->viewMode === 'grid')
                     <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;" class="district-branch-grid">
                         @foreach($branches as $branch)
                             <a href="{{ \App\Filament\Resources\Branches\BranchResource::getUrl('view', ['record' => $branch]) }}"

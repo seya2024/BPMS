@@ -17,6 +17,12 @@ class ViewDistrict extends ViewRecord
     public string $viewMode = 'grid';
     protected $queryString = ['viewMode'];
 
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+        $this->viewMode = request()->query('viewMode', 'grid') === 'list' ? 'list' : 'grid';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -33,14 +39,14 @@ class ViewDistrict extends ViewRecord
                 ->color($this->viewMode === 'grid' ? 'primary' : 'gray')
                 ->outlined()
                 ->size('sm')
-                ->action(fn () => $this->viewMode = 'grid'),
+                ->url(fn () => request()->url() . '?viewMode=grid'),
             Action::make('listView')
                 ->label('List View')
                 ->icon('heroicon-o-list-bullet')
                 ->color($this->viewMode === 'list' ? 'primary' : 'gray')
                 ->outlined()
                 ->size('sm')
-                ->action(fn () => $this->viewMode = 'list'),
+                ->url(fn () => request()->url() . '?viewMode=list'),
             Action::make('addBranch')
                 ->label('Add Branch')
                 ->icon('heroicon-o-plus')
