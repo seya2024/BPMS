@@ -134,68 +134,90 @@
                         $usersList = \App\Models\User::orderBy('name')->limit(200)->get(['id','name']);
                     @endphp
 
-                    <form wire:submit.prevent="saveAssignment" style="margin-bottom:20px;">
-                        <div class="ep-fields">
-                            <div class="ep-field">
-                                <div class="ep-field-k">District</div>
-                                <select wire:model.live="assignment_district_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                                    <option value="">Select district</option>
-                                    @foreach($districts as $d)
-                                        <option value="{{ $d->id }}">{{ $d->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="ep-field">
-                                <div class="ep-field-k">Branch</div>
-                                <select wire:model="assignment_branch_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                                    <option value="">Select branch</option>
-                                    @foreach($branches as $b)
-                                        <option value="{{ $b->id }}">{{ $b->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="ep-field">
-                                <div class="ep-field-k">Grade</div>
-                                <input type="text" wire:model="assignment_grade" placeholder="Enter grade" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                            </div>
-                            <div class="ep-field">
-                                <div class="ep-field-k">Position</div>
-                                <select wire:model="assignment_position_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                                    <option value="">Select position</option>
-                                    @foreach($positions as $p)
-                                        <option value="{{ $p->id }}">{{ $p->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="ep-field">
-                                <div class="ep-field-k">Effective Date</div>
-                                <input type="date" wire:model="assignment_effective_date" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                            </div>
-                            <div class="ep-field">
-                                <div class="ep-field-k">Assigned By</div>
-                                <select wire:model="assignment_assigned_by" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
-                                    <option value="">Select user</option>
-                                    @foreach($usersList as $u)
-                                        <option value="{{ $u->id }}">{{ $u->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div style="margin-top:14px;">
-                            <button type="submit" style="padding:10px 16px;border-radius:10px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Save Assignment</button>
-                        </div>
+                    <form wire:submit.prevent="saveAssignment" style="margin-bottom:20px;overflow:auto;">
+                        <table class="ep-table">
+                            <thead>
+                                <tr>
+                                    <th>District</th>
+                                    <th>Branch</th>
+                                    <th>Grade</th>
+                                    <th>Position</th>
+                                    <th>Effective Date</th>
+                                    <th>Assigned By</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <select wire:model.live="assignment_district_id" style="width:100%;min-width:140px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">
+                                            <option value="">Select district</option>
+                                            @foreach($districts as $d)
+                                                <option value="{{ $d->id }}">{{ $d->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select wire:model="assignment_branch_id" style="width:100%;min-width:140px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">
+                                            <option value="">Select branch</option>
+                                            @foreach($branches as $b)
+                                                <option value="{{ $b->id }}">{{ $b->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select wire:model="assignment_grade" style="width:100%;min-width:90px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">
+                                            <option value="">Grade</option>
+                                            @foreach(['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'] as $g)
+                                                <option value="{{ $g }}">{{ $g }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select wire:model="assignment_position_id" style="width:100%;min-width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">
+                                            <option value="">Select position</option>
+                                            @foreach($positions as $p)
+                                                <option value="{{ $p->id }}">{{ $p->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="date" wire:model="assignment_effective_date" min="{{ now()->toDateString() }}" style="width:100%;min-width:140px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">
+                                    </td>
+                                    <td style="color:#64748b;">{{ auth()->user()?->name ?? '-' }}</td>
+                                    <td>
+                                        <button type="submit" style="padding:8px 14px;border-radius:8px;border:1px solid #2563EB;background:#2563EB;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Save</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </form>
 
                     <hr class="ep-divider">
                     <div class="ep-section-title" style="font-size:.95rem;">Latest Assignment</div>
-                    <div class="ep-fields">
-                        <div class="ep-field"><div class="ep-field-k">Working Unit</div><div class="ep-field-v">{{ $r->working_unit_type ?: '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Branch</div><div class="ep-field-v">{{ $r->primaryBranch?->name ?? $r->branch?->name ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">District</div><div class="ep-field-v">{{ $r->district?->name ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Grade</div><div class="ep-field-v">{{ $r->grade ?: '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Position</div><div class="ep-field-v">{{ $r->jobPosition?->name ?? $r->job_title ?? '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Effective Date</div><div class="ep-field-v">{{ $r->effective_date ? \Illuminate\Support\Carbon::parse($r->effective_date)->format('M d, Y') : '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Assigned By</div><div class="ep-field-v">{{ optional(\App\Models\User::find($r->assigned_by))->name ?? '-' }}</div></div>
+                    <div style="overflow:auto;">
+                        <table class="ep-table">
+                            <thead>
+                                <tr>
+                                    <th>District</th>
+                                    <th>Branch</th>
+                                    <th>Grade</th>
+                                    <th>Position</th>
+                                    <th>Effective Date</th>
+                                    <th>Assigned By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{{ $r->district?->name ?? '-' }}</td>
+                                    <td>{{ $r->primaryBranch?->name ?? $r->branch?->name ?? '-' }}</td>
+                                    <td>{{ $r->grade ?: '-' }}</td>
+                                    <td>{{ $r->jobPosition?->name ?? $r->job_title ?? '-' }}</td>
+                                    <td>{{ $r->effective_date ? \Illuminate\Support\Carbon::parse($r->effective_date)->format('M d, Y') : '-' }}</td>
+                                    <td>{{ optional(\App\Models\User::find($r->assigned_by))->name ?? '-' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 

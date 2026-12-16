@@ -54,7 +54,7 @@ class ViewUser extends ViewRecord
             'assignment_branch_id' => 'nullable|exists:branches,id',
             'assignment_grade' => 'nullable|string|max:50',
             'assignment_position_id' => 'nullable|exists:job_positions,id',
-            'assignment_effective_date' => 'nullable|date',
+            'assignment_effective_date' => 'nullable|date|after_or_equal:today',
             'assignment_assigned_by' => 'nullable|exists:users,id',
         ]);
 
