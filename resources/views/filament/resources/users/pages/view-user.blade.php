@@ -32,7 +32,7 @@
         .ep-badge { display:inline-flex; align-items:center; padding:3px 12px; border-radius:999px; font-size:.72rem; font-weight:700; }
         .ep-badge-ok { background:#ecfdf5; color:#047857; }
         .ep-badge-no { background:#fef2f2; color:#b91c1c; }
-        .ep-main { padding:24px; min-width:0; }
+        .ep-main { padding:24px; min-width:0; border-top:1px solid #DCE5F2; }
         .ep-section-title { font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:4px; }
         .ep-section-sub { color:#64748b; font-size:.875rem; margin-bottom:18px; }
         .ep-fields { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; }
@@ -44,6 +44,7 @@
         .ep-table th { text-align:left; padding:10px 12px; background:#f8fafc; border-bottom:1px solid #e5e7eb; color:#64748b; font-weight:700; }
         .ep-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; color:#0f172a; }
         .dark .ep-card { background: linear-gradient(180deg, rgb(24 24 27) 0%, rgb(20 20 23) 100%) !important; border-color: rgba(63,63,70,.9); border-top-color: #2563EB; color: #e4e4e7; }
+        .dark .ep-main { border-top-color: rgba(63,63,70,.9); }
         .dark .ep-name, .dark .ep-meta-v, .dark .ep-section-title, .dark .ep-field-v { color: #f8fafc; }
         .dark .ep-muted, .dark .ep-meta-k, .dark .ep-section-sub, .dark .ep-field-k { color: #a1a1aa; }
         .dark .ep-field { background: rgb(39 39 42); border-color: rgba(63,63,70,.9); }
