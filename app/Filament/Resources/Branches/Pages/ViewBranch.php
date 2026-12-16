@@ -260,11 +260,11 @@ class ViewBranch extends ViewRecord
                 Select::make('period_type')
                     ->label('Period Type')
                     ->options([
-                        'yearly' => 'Yearly',
+                        'yearly' => 'Yearly Budget',
                     ])
                     ->default('yearly')
                     ->required()
-                    ->helperText('Yearly target is the main target. Quarterly/Monthly/Weekly/Daily are calculated automatically.'),
+                    ->helperText('Yearly Budget target is the main target. Quarterly/Monthly/Weekly/Daily are calculated automatically.'),
                 TextInput::make('weight_percent')
                     ->label('Weight %')
                     ->numeric()
@@ -480,7 +480,7 @@ class ViewBranch extends ViewRecord
                 TextInput::make('target_value')->label('Target')->numeric()->minValue(0)->required(),
                 TextInput::make('weight_percent')->label('Weight %')->numeric()->minValue(0)->maxValue(100)->default(0),
                 Select::make('period_type')->label('Period Type')->options([
-                    'daily' => 'Daily','weekly' => 'Weekly','monthly' => 'Monthly','quarterly' => 'Quarterly','yearly' => 'Yearly',
+                    'daily' => 'Daily','weekly' => 'Weekly','monthly' => 'Monthly','quarterly' => 'Quarterly','yearly' => 'Yearly Budget',
                 ])->required(),
                 Select::make('status')->label('Status')->options([
                     'active' => 'Active','inactive' => 'Inactive','draft' => 'Draft',

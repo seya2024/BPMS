@@ -104,18 +104,18 @@
             <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                 <div>
                     <div style="font-size:17px;font-weight:800;color:#0f172a;">Branch KPI Targets</div>
-                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Yearly is the main target. Quarterly/Monthly/Weekly/Daily values are calculated live by dividing yearly target.</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Yearly Budget is the main target. Quarterly/Monthly/Weekly/Daily values are calculated live by dividing yearly budget target.</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" wire:click="mountAction('assignKpis')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
-                        <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign Yearly KPIs
+                        <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign Yearly Budget KPIs
                     </button>
                 </div>
             </div>
 
             @php
                 $allKpiTargets = $this->getKpiTargets();
-                $periodTabs = ['yearly' => 'Yearly', 'quarterly' => 'Quarterly', 'monthly' => 'Monthly', 'weekly' => 'Weekly', 'daily' => 'Daily'];
+                $periodTabs = ['yearly' => 'Yearly Budget', 'quarterly' => 'Quarterly', 'monthly' => 'Monthly', 'weekly' => 'Weekly', 'daily' => 'Daily'];
             @endphp
 
             <div style="padding:14px 20px;border-bottom:0.5px solid #e5e7eb;background:#fff;">
@@ -151,17 +151,17 @@
 
             <div style="padding:10px 20px;border-bottom:0.5px solid #eef2f7;background:#fff;">
                 <div style="font-size:12px;color:#64748b;">
-                    <span x-show="kpiTab==='yearly'">Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong></span>
-                    <span x-show="kpiTab==='quarterly'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across quarters)</span>
-                    <span x-show="kpiTab==='monthly'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across months)</span>
-                    <span x-show="kpiTab==='weekly'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across weeks)</span>
-                    <span x-show="kpiTab==='daily'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (daily targets use working days only)</span>
+                    <span x-show="kpiTab==='yearly'">Total Working Days (Yearly Budget): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong></span>
+                    <span x-show="kpiTab==='quarterly'" x-cloak>Total Working Days (Yearly Budget): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across quarters)</span>
+                    <span x-show="kpiTab==='monthly'" x-cloak>Total Working Days (Yearly Budget): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across months)</span>
+                    <span x-show="kpiTab==='weekly'" x-cloak>Total Working Days (Yearly Budget): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across weeks)</span>
+                    <span x-show="kpiTab==='daily'" x-cloak>Total Working Days (Yearly Budget): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (daily targets use working days only)</span>
                 </div>
             </div>
             <div style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;">
                     <thead style="background:#fff;"><tr>
-                        <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Yearly Target</th><th style="{{ $th }}">Cascaded Target</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
+                        <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Yearly Budget Target</th><th style="{{ $th }}">Cascaded Target</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
                     </tr></thead>
                     <tbody>
                     @foreach($periodTabs as $pKey => $pLabel)
