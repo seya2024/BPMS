@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6" x-data="{ tab: @js($activeTab) }">
+    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly' }">
         <div style="border:0.5px solid #dbeafe;border-radius:28px;background:linear-gradient(135deg,#0f172a 0%,#1e40af 45%,#3b82f6 100%);padding:30px;color:#fff;box-shadow:0 20px 45px rgba(15,23,42,.20);position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:999px;background:rgba(255,255,255,.08);"></div>
             <div style="position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:999px;background:rgba(255,255,255,.06);"></div>
@@ -104,53 +104,81 @@
             <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                 <div>
                     <div style="font-size:17px;font-weight:800;color:#0f172a;">Branch KPI Targets</div>
-                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Branch-level KPI targets and actual progress (actual is calculated from performance reports)</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Yearly is the main target. Quarterly/Monthly/Weekly/Daily values are calculated live by dividing yearly target.</div>
                 </div>
-                <button type="button" wire:click="mountAction('assignKpis')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
-                    <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign KPIs
-                </button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" wire:click="mountAction('assignKpis')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                        <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign Yearly KPIs
+                    </button>
+                </div>
             </div>
-            <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Progress</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
-            </tr></thead><tbody>
-            @forelse($this->getKpiTargets() as $item)
-                @php
-                    $progress = $item->progress;
-                    $pColor = $progress === null ? '#64748b' : ($progress >= 100 ? '#16a34a' : ($progress >= 70 ? '#d97706' : '#dc2626'));
-                @endphp
-                <tr style="border-top:1px solid #eef2f7;">
-                    <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->kpi_name ?? '-' }}</td>
-                    <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->target_value, 2) }}</td>
-                    <td style="{{ $td }}">{{ number_format((float) $item->actual_value, 2) }}</td>
-                    <td style="{{ $td }}">
-                        <div style="display:flex;align-items:center;gap:10px;min-width:160px;">
-                            <div style="flex:1;height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
-                                <div style="height:100%;width:{{ min(max((float) ($progress ?? 0), 0), 100) }}%;background:{{ $pColor }};border-radius:999px;"></div>
-                            </div>
-                            <span style="font-size:12px;font-weight:800;color:{{ $pColor }};min-width:46px;">{{ $progress !== null ? $progress.'%' : '-' }}</span>
-                        </div>
-                    </td>
-                    <td style="{{ $td }};white-space:nowrap;">{{ optional($item->period_start)->format('Y-m-d') ?? $item->period_start }} - {{ optional($item->period_end)->format('Y-m-d') ?? $item->period_end }}</td>
-                    <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">{{ $item->status ?? '-' }}</span></td>
-                    <td style="{{ $td }}">
-                        @if(!empty($item->id))
-                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                <button type="button" wire:click="mountAction('editKpiAssignment', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;">
-                                    <x-filament::icon icon="heroicon-o-pencil-square" class="h-3.5 w-3.5" /> Edit
-                                </button>
-                                <button type="button" wire:click="mountAction('removeKpiAssignment', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;">
-                                    <x-filament::icon icon="heroicon-o-trash" class="h-3.5 w-3.5" /> Remove
-                                </button>
-                            </div>
-                        @else
-                            <span style="color:#94a3b8;font-size:12px;">-</span>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" style="padding:30px;text-align:center;color:#64748b;">No branch KPI targets found.</td></tr>
-            @endforelse
-            </tbody></table></div>
+
+            @php
+                $allKpiTargets = $this->getKpiTargets();
+                $periodTabs = ['yearly' => 'Yearly', 'quarterly' => 'Quarterly', 'monthly' => 'Monthly', 'weekly' => 'Weekly', 'daily' => 'Daily'];
+            @endphp
+
+            <div style="padding:14px 20px;border-bottom:0.5px solid #e5e7eb;background:#fff;">
+                <div style="display:inline-flex;gap:8px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:12px;padding:6px;">
+                    @foreach($periodTabs as $pKey => $pLabel)
+                        @php $pCount = collect($allKpiTargets)->where('period_type', $pKey)->count(); @endphp
+                        <button type="button" @click="kpiTab='{{ $pKey }}'" :style="kpiTab==='{{ $pKey }}' ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;' : 'background:#fff;color:#64748b;border:1px solid #e5e7eb;'" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">
+                            <span>{{ $pLabel }}</span>
+                            <span style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(15,23,42,.06);font-size:10px;font-weight:800;">{{ $pCount }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div style="overflow:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                    <thead style="background:#fff;"><tr>
+                        <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Progress</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
+                    </tr></thead>
+                    <tbody>
+                    @foreach($periodTabs as $pKey => $pLabel)
+                        @php $rows = collect($allKpiTargets)->where('period_type', $pKey)->values(); @endphp
+                        @forelse($rows as $item)
+                            @php
+                                $progress = $item->progress;
+                                $pColor = $progress === null ? '#64748b' : ($progress >= 100 ? '#16a34a' : ($progress >= 70 ? '#d97706' : '#dc2626'));
+                            @endphp
+                            <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #eef2f7;">
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->kpi_name ?? '-' }} @if(($item->derived ?? false))<span style="margin-left:6px;font-size:10px;color:#64748b;font-weight:600;">(from yearly)</span>@endif</td>
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->target_value, 2) }}</td>
+                                <td style="{{ $td }}">{{ number_format((float) $item->actual_value, 2) }}</td>
+                                <td style="{{ $td }}">
+                                    <div style="display:flex;align-items:center;gap:10px;min-width:160px;">
+                                        <div style="flex:1;height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
+                                            <div style="height:100%;width:{{ min(max((float) ($progress ?? 0), 0), 100) }}%;background:{{ $pColor }};border-radius:999px;"></div>
+                                        </div>
+                                        <span style="font-size:12px;font-weight:800;color:{{ $pColor }};min-width:46px;">{{ $progress !== null ? $progress.'%' : '-' }}</span>
+                                    </div>
+                                </td>
+                                <td style="{{ $td }};white-space:nowrap;">{{ optional($item->period_start)->format('Y-m-d') ?? $item->period_start }} - {{ optional($item->period_end)->format('Y-m-d') ?? $item->period_end }}</td>
+                                <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">{{ $item->status ?? '-' }}</span></td>
+                                <td style="{{ $td }}">
+                                    @if(!empty($item->id) && empty($item->derived))
+                                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                            <button type="button" wire:click="mountAction('editKpiAssignment', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;">
+                                                <x-filament::icon icon="heroicon-o-pencil-square" class="h-3.5 w-3.5" /> Edit
+                                            </button>
+                                            <button type="button" wire:click="mountAction('removeKpiAssignment', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;">
+                                                <x-filament::icon icon="heroicon-o-trash" class="h-3.5 w-3.5" /> Remove
+                                            </button>
+                                        </div>
+                                    @else
+                                        <span style="color:#94a3b8;font-size:12px;">{{ !empty($item->derived) ? 'Auto' : '-' }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #eef2f7;"><td colspan="7" style="padding:30px;text-align:center;color:#64748b;">No {{ strtolower($pLabel) }} KPI targets found.</td></tr>
+                        @endforelse
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div x-show="tab==='achievements'" x-cloak style="{{ $panel }}">

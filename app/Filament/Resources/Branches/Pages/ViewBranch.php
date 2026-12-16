@@ -260,14 +260,11 @@ class ViewBranch extends ViewRecord
                 Select::make('period_type')
                     ->label('Period Type')
                     ->options([
-                        'daily' => 'Daily',
-                        'weekly' => 'Weekly',
-                        'monthly' => 'Monthly',
-                        'quarterly' => 'Quarterly',
                         'yearly' => 'Yearly',
                     ])
                     ->default('yearly')
-                    ->required(),
+                    ->required()
+                    ->helperText('Yearly target is the main target. Quarterly/Monthly/Weekly/Daily are calculated automatically.'),
                 TextInput::make('weight_percent')
                     ->label('Weight %')
                     ->numeric()
@@ -312,6 +309,122 @@ class ViewBranch extends ViewRecord
                 Notification::make()->title($count . ' KPI(s) assigned to branch')->success()->send();
                 $this->dispatch('$refresh');
             });
+    }
+
+    public function cascadeKpiTargetsAction(): Action
+    {
+        return Action::make('cascadeKpiTargets')
+            ->label('Cascade from Yearly')
+            ->icon('heroicon-o-adjustments-horizontal')
+            ->color('gray')
+            ->modalWidth('2xl')
+            ->form([
+                Select::make('financial_year_id')
+                    ->label('Financial Year (cFY)')
+                    ->options(fn () => \App\Models\FinancialYear::query()->orderByDesc('start_date')->pluck('name', 'id'))
+                    ->default(fn () => \App\Models\FinancialYear::where('status', 'OPEN')->value('id'))
+                    ->required()
+                    ->searchable(),
+                CheckboxList::make('period_types')
+                    ->label('Cascade To')
+                    ->options([
+                        'quarterly' => 'Quarterly',
+                        'monthly' => 'Monthly',
+                        'weekly' => 'Weekly',
+                        'daily' => 'Daily',
+                    ])
+                    ->default(['quarterly','monthly','weekly','daily'])
+                    ->required(),
+            ])
+            ->action(function (array $data): void {
+                $fy = \App\Models\FinancialYear::findOrFail($data['financial_year_id']);
+                $types = collect($data['period_types'] ?? [])->filter()->values();
+                $yearlies = \App\Models\KpiAllocation::query()
+                    ->where('branch_id', $this->record->id)
+                    ->where('period_type', 'yearly')
+                    ->whereDate('period_start', $fy->start_date)
+                    ->whereDate('period_end', $fy->end_date)
+                    ->get();
+
+                if ($yearlies->isEmpty()) {
+                    Notification::make()->title('No yearly KPI targets found for selected FY')->warning()->send();
+                    return;
+                }
+
+                $count = 0;
+                foreach ($yearlies as $yearly) {
+                    $target = (float) $yearly->target_value;
+                    $base = [
+                        'kpi_id' => $yearly->kpi_id,
+                        'parent_allocation_id' => $yearly->id,
+                        'district_id' => $yearly->district_id,
+                        'branch_id' => $yearly->branch_id,
+                        'working_unit_type' => $yearly->working_unit_type,
+                        'allocated_by' => auth()->id(),
+                        'level' => 'branch',
+                        'weight_percent' => $yearly->weight_percent ?? 0,
+                        'status' => $yearly->status ?? 'active',
+                    ];
+
+                    $start = \Carbon\Carbon::parse($fy->start_date);
+                    $end = \Carbon\Carbon::parse($fy->end_date);
+
+                    if ($types->contains('quarterly')) {
+                        for ($q = 1; $q <= 4; $q++) {
+                            $pStart = $start->copy()->addMonths(($q - 1) * 3);
+                            $pEnd = $pStart->copy()->addMonths(3)->subDay()->min($end);
+                            $count += $this->createDerivedAllocation($base, 'quarterly', $pStart, $pEnd, round($target / 4, 2), 'Q'.$q.' derived from yearly');
+                        }
+                    }
+                    if ($types->contains('monthly')) {
+                        for ($m = 0; $m < 12; $m++) {
+                            $pStart = $start->copy()->addMonths($m);
+                            $pEnd = $pStart->copy()->addMonth()->subDay()->min($end);
+                            $count += $this->createDerivedAllocation($base, 'monthly', $pStart, $pEnd, round($target / 12, 2), 'M'.($m+1).' derived from yearly');
+                        }
+                    }
+                    if ($types->contains('weekly')) {
+                        $pStart = $start->copy();
+                        $w = 1;
+                        while ($pStart->lte($end) && $w <= 53) {
+                            $pEnd = $pStart->copy()->addDays(6)->min($end);
+                            $count += $this->createDerivedAllocation($base, 'weekly', $pStart, $pEnd, round($target / 52, 2), 'W'.$w.' derived from yearly');
+                            $pStart = $pEnd->copy()->addDay();
+                            $w++;
+                        }
+                    }
+                    if ($types->contains('daily')) {
+                        $days = max($start->diffInDays($end) + 1, 1);
+                        $count += $this->createDerivedAllocation($base, 'daily', $start, $end, round($target / $days, 4), 'Daily derived from yearly');
+                    }
+                }
+
+                Notification::make()->title($count . ' cascaded KPI target(s) created')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
+    protected function createDerivedAllocation(array $base, string $periodType, \Carbon\Carbon $start, \Carbon\Carbon $end, float $target, string $note): int
+    {
+        $exists = \App\Models\KpiAllocation::query()
+            ->where('branch_id', $base['branch_id'])
+            ->where('kpi_id', $base['kpi_id'])
+            ->where('period_type', $periodType)
+            ->whereDate('period_start', $start->toDateString())
+            ->whereDate('period_end', $end->toDateString())
+            ->exists();
+
+        if ($exists) return 0;
+
+        \App\Models\KpiAllocation::create(array_merge($base, [
+            'period_type' => $periodType,
+            'period_start' => $start->toDateString(),
+            'period_end' => $end->toDateString(),
+            'target_value' => $target,
+            'notes' => $note,
+        ]));
+
+        return 1;
     }
 
     public function editKpiAssignmentAction(): Action
@@ -386,50 +499,19 @@ class ViewBranch extends ViewRecord
             ->where('branch_id', $this->record->id)
             ->with('kpi')
             ->orderByDesc('period_start')
+            ->orderBy('period_type')
             ->orderBy('kpi_id')
-            ->limit(200)
+            ->limit(500)
             ->get();
 
-        if ($allocations->isEmpty()) {
-            // Fallback: aggregate employee assignments by KPI/period when no branch allocation exists.
-            $rows = EmployeeKpiAssignment::query()
-                ->where('branch_id', $this->record->id)
-                ->with('kpi')
-                ->get();
+        $yearlies = $allocations->where('period_type', 'yearly')->values();
+        $results = collect();
 
-            return $rows->groupBy(fn ($r) => $r->kpi_id . '|' . $r->period_start . '|' . $r->period_end)
-                ->map(function ($group) {
-                    $first = $group->first();
-                    $actual = \App\Models\DailyPerformanceItem::query()
-                        ->where('kpi_id', $first->kpi_id)
-                        ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
-                        ->sum('actual_value');
-                    $target = (float) $group->sum('target_value');
-                    return (object) [
-                        'id' => null,
-                        'kpi_name' => $first->kpi?->name ?? '-',
-                        'target_value' => $target,
-                        'actual_value' => (float) $actual,
-                        'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
-                        'period_start' => $first->period_start,
-                        'period_end' => $first->period_end,
-                        'status' => $first->is_active ? 'active' : 'inactive',
-                    ];
-                })->values();
-        }
-
-        return $allocations->map(function ($a) {
-            $actual = \App\Models\DailyPerformanceItem::query()
-                ->where('kpi_id', $a->kpi_id)
-                ->whereHas('report', function ($q) use ($a) {
-                    $q->where('branch_id', $this->record->id);
-                    if ($a->period_start) $q->whereDate('business_date', '>=', $a->period_start);
-                    if ($a->period_end) $q->whereDate('business_date', '<=', $a->period_end);
-                })
-                ->sum('actual_value');
-
+        // Yearly rows (source of truth)
+        foreach ($yearlies as $a) {
+            $actual = $this->sumActual($a->kpi_id, $a->period_start, $a->period_end);
             $target = (float) $a->target_value;
-            return (object) [
+            $results->push((object) [
                 'id' => $a->id,
                 'kpi_id' => $a->kpi_id,
                 'kpi_name' => $a->kpi?->name ?? '-',
@@ -439,8 +521,105 @@ class ViewBranch extends ViewRecord
                 'period_start' => $a->period_start,
                 'period_end' => $a->period_end,
                 'status' => $a->status ?? '-',
-            ];
-        });
+                'period_type' => 'yearly',
+                'derived' => false,
+            ]);
+
+            // Derived rows calculated LIVE from yearly target
+            $start = \Carbon\Carbon::parse($a->period_start);
+            $end = \Carbon\Carbon::parse($a->period_end);
+
+            // Quarterly (4)
+            for ($q = 1; $q <= 4; $q++) {
+                $pStart = $start->copy()->addMonths(($q - 1) * 3);
+                $pEnd = $pStart->copy()->addMonths(3)->subDay()->min($end);
+                $results->push($this->makeDerivedRow($a, 'quarterly', $pStart, $pEnd, round($target / 4, 2), 'Q' . $q));
+            }
+
+            // Monthly (12)
+            for ($m = 0; $m < 12; $m++) {
+                $pStart = $start->copy()->addMonths($m);
+                $pEnd = $pStart->copy()->addMonth()->subDay()->min($end);
+                $results->push($this->makeDerivedRow($a, 'monthly', $pStart, $pEnd, round($target / 12, 2), 'M' . ($m + 1)));
+            }
+
+            // Weekly (52)
+            $pStart = $start->copy();
+            $w = 1;
+            while ($pStart->lte($end) && $w <= 52) {
+                $pEnd = $pStart->copy()->addDays(6)->min($end);
+                $results->push($this->makeDerivedRow($a, 'weekly', $pStart, $pEnd, round($target / 52, 2), 'W' . $w));
+                $pStart = $pEnd->copy()->addDay();
+                $w++;
+            }
+
+            // Daily (single derived daily target)
+            $days = max($start->diffInDays($end) + 1, 1);
+            $results->push($this->makeDerivedRow($a, 'daily', $start, $end, round($target / $days, 4), 'Daily'));
+        }
+
+        // Fallback when no yearly allocations exist: show existing non-yearly/employee-based rows
+        if ($yearlies->isEmpty()) {
+            $nonYearly = $allocations->where('period_type', '!=', 'yearly')->values();
+            foreach ($nonYearly as $a) {
+                $actual = $this->sumActual($a->kpi_id, $a->period_start, $a->period_end);
+                $target = (float) $a->target_value;
+                $results->push((object) [
+                    'id' => $a->id, 'kpi_id' => $a->kpi_id, 'kpi_name' => $a->kpi?->name ?? '-', 'target_value' => $target,
+                    'actual_value' => (float) $actual, 'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
+                    'period_start' => $a->period_start, 'period_end' => $a->period_end, 'status' => $a->status ?? '-',
+                    'period_type' => $a->period_type ?? 'yearly', 'derived' => false,
+                ]);
+            }
+
+            if ($results->isEmpty()) {
+                $rows = EmployeeKpiAssignment::query()->where('branch_id', $this->record->id)->with('kpi')->get();
+                return $rows->groupBy(fn ($r) => $r->kpi_id . '|' . $r->period_start . '|' . $r->period_end)
+                    ->map(function ($group) {
+                        $first = $group->first();
+                        $actual = $this->sumActual($first->kpi_id, $first->period_start, $first->period_end);
+                        $target = (float) $group->sum('target_value');
+                        return (object) [
+                            'id' => null, 'kpi_name' => $first->kpi?->name ?? '-', 'target_value' => $target,
+                            'actual_value' => (float) $actual, 'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
+                            'period_start' => $first->period_start, 'period_end' => $first->period_end,
+                            'status' => $first->is_active ? 'active' : 'inactive', 'period_type' => $first->period_type ?? 'yearly', 'derived' => false,
+                        ];
+                    })->values();
+            }
+        }
+
+        return $results->values();
+    }
+
+    protected function makeDerivedRow($yearly, string $periodType, \Carbon\Carbon $start, \Carbon\Carbon $end, float $target, string $label): object
+    {
+        $actual = $this->sumActual($yearly->kpi_id, $start->toDateString(), $end->toDateString());
+        return (object) [
+            'id' => null,
+            'kpi_id' => $yearly->kpi_id,
+            'kpi_name' => ($yearly->kpi?->name ?? '-') . ' (' . $label . ')',
+            'target_value' => $target,
+            'actual_value' => (float) $actual,
+            'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
+            'period_start' => $start->toDateString(),
+            'period_end' => $end->toDateString(),
+            'status' => $yearly->status ?? 'active',
+            'period_type' => $periodType,
+            'derived' => true,
+        ];
+    }
+
+    protected function sumActual($kpiId, $start, $end): float
+    {
+        return (float) \App\Models\DailyPerformanceItem::query()
+            ->where('kpi_id', $kpiId)
+            ->whereHas('report', function ($q) use ($start, $end) {
+                $q->where('branch_id', $this->record->id);
+                if ($start) $q->whereDate('business_date', '>=', $start);
+                if ($end) $q->whereDate('business_date', '<=', $end);
+            })
+            ->sum('actual_value');
     }
 
     public function getAchievements()
