@@ -54,6 +54,7 @@
                 </div>
                 <div class="ep-meta">
                     <div class="ep-meta-row"><span class="ep-meta-k">Domain</span><span class="ep-meta-v">{{ $r->domain ?: '-' }}</span></div>
+                    <div class="ep-meta-row"><span class="ep-meta-k">Phone</span><span class="ep-meta-v">{{ $r->phone ?: '-' }}</span></div>
                     <div class="ep-meta-row"><span class="ep-meta-k">Status</span><span class="ep-meta-v"><span class="ep-badge" style="background:{{ $statusColor[0] }};color:{{ $statusColor[1] }};">{{ ucfirst($status) }}</span></span></div>
                     <div class="ep-meta-row"><span class="ep-meta-k">Account Status</span><span class="ep-meta-v">@if($r->is_active)<span class="ep-badge ep-badge-ok">Active</span>@else<span class="ep-badge ep-badge-no">Inactive</span>@endif</span></div>
                 </div>
@@ -61,8 +62,10 @@
 
             <section class="ep-card ep-main">
                 <x-filament::tabs label="Profile sections">
-                    <x-filament::tabs.item alpine-active="tab === 'profile'" icon="heroicon-o-user" x-on:click="tab = 'profile'">Profile Information</x-filament::tabs.item>
-                    <x-filament::tabs.item alpine-active="tab === 'status'" icon="heroicon-o-shield-check" x-on:click="tab = 'status'">Account Status</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'profile'" icon="heroicon-o-user" x-on:click="tab = 'profile'">Profile</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'account'" icon="heroicon-o-identification" x-on:click="tab = 'account'">Account</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'security'" icon="heroicon-o-lock-closed" x-on:click="tab = 'security'">Security</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'status'" icon="heroicon-o-shield-check" x-on:click="tab = 'status'">Status</x-filament::tabs.item>
                 </x-filament::tabs>
                 <div style="height:18px"></div>
 
@@ -72,17 +75,40 @@
                     <div class="ep-fields">
                         <div class="ep-field"><div class="ep-field-k">Full Name</div><div class="ep-field-v">{{ $fullName }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Phone</div><div class="ep-field-v">{{ $r->phone ?: '-' }}</div></div>
-                        <div class="ep-field"><div class="ep-field-k">Email</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">First Name</div><div class="ep-field-v">{{ $r->first_name ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Father Name</div><div class="ep-field-v">{{ $r->father_name ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Last Name</div><div class="ep-field-v">{{ $r->last_name ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Gender</div><div class="ep-field-v">{{ $r->gender ? ucfirst($r->gender) : '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Education Level</div><div class="ep-field-v">{{ $r->education_level ?: '-' }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Date of Birth</div><div class="ep-field-v">{{ $r->date_of_birth ? \Illuminate\Support\Carbon::parse($r->date_of_birth)->format('M d, Y') : '-' }}</div></div>
                     </div>
                 </div>
 
+                <div x-show="tab === 'account'" x-cloak>
+                    <div class="ep-section-title">Account</div>
+                    <div class="ep-section-sub">Account identity and contact details.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">Email Address</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Phone</div><div class="ep-field-v">{{ $r->phone ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Employee ID</div><div class="ep-field-v">{{ $r->employee_number ?: '-' }}</div></div>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'security'" x-cloak>
+                    <div class="ep-section-title">Security</div>
+                    <div class="ep-section-sub">Security and access controls.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">MFA</div><div class="ep-field-v">{{ $r->mfa_enabled ? 'Enabled' : 'Disabled' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Locked</div><div class="ep-field-v">{{ $r->is_locked ? 'Yes' : 'No' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Must Change Password</div><div class="ep-field-v">{{ $r->must_change_password ? 'Yes' : 'No' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Last Login</div><div class="ep-field-v">{{ $r->last_login_at ? \Illuminate\Support\Carbon::parse($r->last_login_at)->format('M d, Y H:i') : 'Never' }}</div></div>
+                    </div>
+                </div>
+
                 <div x-show="tab === 'status'" x-cloak>
-                    <div class="ep-section-title">Account Status</div>
-                    <div class="ep-section-sub">Employee account access and security status.</div>
+                    <div class="ep-section-title">Status</div>
+                    <div class="ep-section-sub">Current account state.</div>
                     <div class="ep-fields">
                         <div class="ep-field"><div class="ep-field-k">Status</div><div class="ep-field-v">{{ ucfirst($status) }}</div></div>
                         <div class="ep-field"><div class="ep-field-k">Active</div><div class="ep-field-v">{{ $r->is_active ? 'Yes' : 'No' }}</div></div>
