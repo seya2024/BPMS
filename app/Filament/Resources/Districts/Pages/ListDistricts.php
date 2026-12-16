@@ -66,8 +66,7 @@ class ListDistricts extends ListRecords
             ->withCount('branches')
             ->orderBy('location_type')
             ->orderBy('name')
-            ->get()
-            ->map(function ($district) {
+            ->get()->unique('id')->values()->map(function ($district) {
                 $district->employees_count = \App\Models\User::where('district_id', $district->id)->count();
                 return $district;
             });
