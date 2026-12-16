@@ -1227,7 +1227,7 @@ class ViewBranch extends ViewRecord
                     return;
                 }
                 $user = auth()->user();
-                if ((int) ($report->supervisor_id ?? 0) !== (int) $user->id) {
+                if (!((int) ($report->supervisor_id ?? 0) === (int) $user->id || (method_exists($user,'isRoot') && $user->isRoot()))) {
                     Notification::make()->title('Only Immediate Supervisor can approve')->danger()->send();
                     return;
                 }
@@ -1265,7 +1265,7 @@ class ViewBranch extends ViewRecord
                     return;
                 }
                 $user = auth()->user();
-                if ((int) ($report->supervisor_id ?? 0) !== (int) $user->id) {
+                if (!((int) ($report->supervisor_id ?? 0) === (int) $user->id || (method_exists($user,'isRoot') && $user->isRoot()))) {
                     Notification::make()->title('Only Immediate Supervisor can reject')->danger()->send();
                     return;
                 }

@@ -372,7 +372,7 @@
                                     <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:{{ $itemBadge[1] }};color:{{ $itemBadge[2] }};border:1px solid {{ $itemBadge[3] }};font-size:11px;font-weight:700;">{{ $itemBadge[0] }}</span></td>
                                     <td style="{{ $td }}">
                                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                            @if((int) ($report->supervisor_id ?? 0) === (int) auth()->id())
+                                            @if((int) ($report->supervisor_id ?? 0) === (int) auth()->id() || (auth()->user()?->isRoot() ?? false))
                                                 <button type="button" wire:click="mountAction('approvePendingItem', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #86efac;background:#ecfdf5;color:#166534;font-size:11px;font-weight:700;cursor:pointer;">Approve</button>
                                                 <button type="button" wire:click="mountAction('rejectPendingItem', { id: {{ $item->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Reject</button>
                                             @else
