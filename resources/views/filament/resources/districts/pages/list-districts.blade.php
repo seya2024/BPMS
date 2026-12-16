@@ -14,10 +14,10 @@
                 @endforeach
             </div>
             <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;">
-                <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" x-bind:outlined="viewMode!=='grid'" size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
+                <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
                     Grid View
                 </x-filament::button>
-                <x-filament::button x-on:click="viewMode='list'" x-bind:color="viewMode==='list' ? 'primary' : 'gray'" x-bind:outlined="viewMode!=='list'" size="sm" icon="heroicon-o-list-bullet" tag="button" type="button">
+                <x-filament::button x-on:click="viewMode='list'" x-bind:color="viewMode==='list' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-list-bullet" tag="button" type="button">
                     List View
                 </x-filament::button>
                 <div style="font-size:13px;color:#6b7280;margin-left:4px;">{{ $this->getDistrictCards()->count() }} districts</div>

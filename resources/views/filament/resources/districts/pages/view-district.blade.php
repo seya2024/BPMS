@@ -1,10 +1,10 @@
 <x-filament-panels::page>
     <div class="space-y-6" x-data="{ viewMode: @js($this->viewMode) }">
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" x-bind:outlined="viewMode!=='grid'" size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
+            <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
                 Grid View
             </x-filament::button>
-            <x-filament::button x-on:click="viewMode='list'" x-bind:color="viewMode==='list' ? 'primary' : 'gray'" x-bind:outlined="viewMode!=='list'" size="sm" icon="heroicon-o-list-bullet" tag="button" type="button">
+            <x-filament::button x-on:click="viewMode='list'" x-bind:color="viewMode==='list' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-list-bullet" tag="button" type="button">
                 List View
             </x-filament::button>
         </div>
