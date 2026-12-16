@@ -43,6 +43,6 @@ class EmployeeKpiAssignmentsTable
                 });
             }),
             DeleteAction::make(),
-        ])->defaultSort('name', 'asc');
+        ])->defaultSort('id', 'desc');
     }
 }
