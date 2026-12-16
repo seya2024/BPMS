@@ -27,12 +27,12 @@ class ListDistricts extends ListRecords
                 ->label('List View')
                 ->icon('heroicon-o-list-bullet')
                 ->color($this->viewMode === 'list' ? 'primary' : 'gray')
-                ->action(fn () => $this->viewMode = 'list'),
+                ->outlined()->size('sm')->action(fn () => $this->viewMode = 'list'),
             Action::make('gridView')
                 ->label('Grid View')
                 ->icon('heroicon-o-squares-2x2')
                 ->color($this->viewMode === 'grid' ? 'primary' : 'gray')
-                ->action(fn () => $this->viewMode = 'grid'),
+                ->outlined()->size('sm')->action(fn () => $this->viewMode = 'grid'),
             CreateAction::make()->createAnother(true)->label('Add New District')
                 ->icon('heroicon-o-plus')
                 ->outlined()

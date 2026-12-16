@@ -20,20 +20,33 @@ class ViewDistrict extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('back')
+                ->label('Back')
+                ->icon('heroicon-o-arrow-left')
+                ->color('gray')
+                ->outlined()
+                ->size('sm')
+                ->action(fn () => $this->js('window.history.back()')),
             Action::make('gridView')
                 ->label('Grid View')
                 ->icon('heroicon-o-squares-2x2')
                 ->color($this->viewMode === 'grid' ? 'primary' : 'gray')
+                ->outlined()
+                ->size('sm')
                 ->action(fn () => $this->viewMode = 'grid'),
             Action::make('listView')
                 ->label('List View')
                 ->icon('heroicon-o-list-bullet')
                 ->color($this->viewMode === 'list' ? 'primary' : 'gray')
+                ->outlined()
+                ->size('sm')
                 ->action(fn () => $this->viewMode = 'list'),
             Action::make('addBranch')
                 ->label('Add Branch')
                 ->icon('heroicon-o-plus')
                 ->color('primary')
+                ->outlined()
+                ->size('sm')
                 ->modalHeading('Add Branch to ' . $this->record->name)
                 ->form([
                     TextInput::make('code')->label('Code')->required()->maxLength(50),
