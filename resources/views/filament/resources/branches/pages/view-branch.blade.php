@@ -342,7 +342,7 @@
                                 <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row['kpi_name'] }}</td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$row['daily_target'], 4) }}</td>
                                 <td style="{{ $td }}">
-                                    @if((int) $group['employee_id'] === (int) auth()->id())
+                                    @if((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id())
                                         <input type="number" step="any" wire:model.defer="dailyActualInputs.{{ $row['key'] }}" placeholder="Enter actual" style="width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
                                     @else
                                         <input type="number" value="{{ $dailyActualInputs[$row['key']] ?? '' }}" disabled placeholder="-" style="width:160px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:#f9fafb;color:#6b7280;" />

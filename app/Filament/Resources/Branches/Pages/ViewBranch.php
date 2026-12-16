@@ -104,6 +104,7 @@ class ViewBranch extends ViewRecord
             $groups[] = [
                 'employee_id' => $emp->id,
                 'employee_name' => $emp->name,
+                'supervisor_id' => $emp->supervisor_id,
                 'rows' => $rows,
             ];
         }
@@ -134,8 +135,9 @@ class ViewBranch extends ViewRecord
         foreach ($groups as $group) {
             $employee = User::query()->where('branch_id', $this->record->id)->find($group['employee_id']);
             if (!$employee) continue;
-            // Only own submission allowed.
-            if ((int) $employee->id !== (int) auth()->id()) {
+            // Employee can submit own; immediate supervisor can submit for employees under them.
+            $canFill = ((int) $employee->id === (int) auth()->id()) || ((int) $employee->supervisor_id === (int) auth()->id());
+            if (! $canFill) {
                 continue;
             }
 
