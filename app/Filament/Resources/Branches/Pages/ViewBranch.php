@@ -104,14 +104,17 @@ class ViewBranch extends ViewRecord
             ->color('warning')
             ->modalWidth('2xl')
             ->form([
-                Select::make('employee_id')
-                    ->label('Employee')
+                Select::make('employee_ids')
+                    ->label('Current Branch Employees')
+                    ->multiple()
                     ->options(fn () => User::query()
                         ->where('branch_id', $this->record->id)
                         ->orderBy('name')
-                        ->pluck('name', 'id'))
+                        ->get()
+                        ->mapWithKeys(fn (User $u) => [$u->id => $u->name . ' (' . $u->email . ')']))
                     ->searchable()
-                    ->required(),
+                    ->required()
+                    ->helperText('Select one or more employees currently assigned to this branch.'),
                 Select::make('to_branch_id')
                     ->label('Transfer To Branch')
                     ->options(fn () => Branch::query()
@@ -124,16 +127,24 @@ class ViewBranch extends ViewRecord
                     ->required(),
             ])
             ->action(function (array $data): void {
-                $employee = User::query()->where('branch_id', $this->record->id)->findOrFail($data['employee_id']);
                 $target = Branch::query()->findOrFail($data['to_branch_id']);
+                $ids = collect($data['employee_ids'] ?? [])->filter()->unique();
+                $count = 0;
 
-                $employee->update([
-                    'branch_id' => $target->id,
-                    'district_id' => $target->district_id,
-                    'working_unit_type' => $target->parent_branch_id ? 'Outlet' : 'Branch',
-                ]);
+                foreach ($ids as $id) {
+                    $employee = User::query()->where('branch_id', $this->record->id)->find($id);
+                    if (! $employee) {
+                        continue;
+                    }
+                    $employee->update([
+                        'branch_id' => $target->id,
+                        'district_id' => $target->district_id,
+                        'working_unit_type' => $target->parent_branch_id ? 'Outlet' : 'Branch',
+                    ]);
+                    $count++;
+                }
 
-                Notification::make()->title('Employee transferred')->success()->send();
+                Notification::make()->title($count . ' employee(s) transferred')->success()->send();
                 $this->dispatch('$refresh');
             });
     }
@@ -146,25 +157,37 @@ class ViewBranch extends ViewRecord
             ->color('danger')
             ->modalWidth('xl')
             ->requiresConfirmation()
-            ->modalDescription('This will unassign the employee from this branch. The user account will remain in the system.')
+            ->modalDescription('This will unassign selected employee(s) from this branch. User accounts will remain in the system.')
             ->form([
-                Select::make('employee_id')
-                    ->label('Employee')
+                Select::make('employee_ids')
+                    ->label('Current Branch Employees')
+                    ->multiple()
                     ->options(fn () => User::query()
                         ->where('branch_id', $this->record->id)
                         ->orderBy('name')
-                        ->pluck('name', 'id'))
+                        ->get()
+                        ->mapWithKeys(fn (User $u) => [$u->id => $u->name . ' (' . $u->email . ')']))
                     ->searchable()
-                    ->required(),
+                    ->required()
+                    ->helperText('Select one or more employees currently assigned to this branch.'),
             ])
             ->action(function (array $data): void {
-                $employee = User::query()->where('branch_id', $this->record->id)->findOrFail($data['employee_id']);
-                $employee->update([
-                    'branch_id' => null,
-                    'working_unit_type' => 'HQ',
-                ]);
+                $ids = collect($data['employee_ids'] ?? [])->filter()->unique();
+                $count = 0;
 
-                Notification::make()->title('Employee removed from branch')->success()->send();
+                foreach ($ids as $id) {
+                    $employee = User::query()->where('branch_id', $this->record->id)->find($id);
+                    if (! $employee) {
+                        continue;
+                    }
+                    $employee->update([
+                        'branch_id' => null,
+                        'working_unit_type' => 'HQ',
+                    ]);
+                    $count++;
+                }
+
+                Notification::make()->title($count . ' employee(s) removed from branch')->success()->send();
                 $this->dispatch('$refresh');
             });
     }
