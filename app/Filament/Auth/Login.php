@@ -7,6 +7,7 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Validation\ValidationException;
 
 class Login extends BaseLogin
 {
@@ -60,5 +61,12 @@ class Login extends BaseLogin
             'email' => $data['email'] ?? null,
             'password' => $data['password'] ?? null,
         ];
+    }
+
+    protected function throwFailureValidationException(): never
+    {
+        throw ValidationException::withMessages([
+            'data.email' => 'Incorrect email address or password. Please try again.',
+        ]);
     }
 }
