@@ -281,14 +281,7 @@
                     @foreach($group->kpis as $row)
                         @php
                             $pct = $row->percentage;
-                            $badge = ['label' => 'N/A', 'bg' => '#f1f5f9', 'color' => '#475569', 'border' => '#e2e8f0'];
-                            if ($pct !== null) {
-                                if ($pct >= 110) $badge = ['label' => 'Outstanding', 'bg' => '#ecfdf5', 'color' => '#166534', 'border' => '#86efac'];
-                                elseif ($pct >= 100) $badge = ['label' => 'Excellent', 'bg' => '#eff6ff', 'color' => '#1d4ed8', 'border' => '#93c5fd'];
-                                elseif ($pct >= 80) $badge = ['label' => 'Good', 'bg' => '#f0fdf4', 'color' => '#15803d', 'border' => '#bbf7d0'];
-                                elseif ($pct >= 60) $badge = ['label' => 'Needs Improvement', 'bg' => '#fffbeb', 'color' => '#b45309', 'border' => '#fde68a'];
-                                else $badge = ['label' => 'Poor', 'bg' => '#fef2f2', 'color' => '#b91c1c', 'border' => '#fecaca'];
-                            }
+                            $badge = \App\Models\PerformanceRatingScale::resolveFor($pct !== null ? (float) $pct : null);
                         @endphp
                         <tr x-show="openAchievementGroups['{{ $aKey }}']" style="border-top:1px solid #eef2f7;">
                             <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row->kpi_name ?? '-' }}</td>
