@@ -120,15 +120,15 @@
 
             <div style="padding:14px 20px;border-bottom:0.5px solid #e5e7eb;background:#fff;">
                 @php
-                     = \App\Models\FinancialYear::where('status','OPEN')->first();
-                     =  ? (float) \App\Models\KpiAllocation::where('branch_id',->record->id)->where('period_type','yearly')->whereDate('period_start',->start_date)->whereDate('period_end',->end_date)->sum('weight_percent') : 0;
-                     = max(100 - , 0);
+                    $cfy = \App\Models\FinancialYear::where('status','OPEN')->first();
+                    $usedWeight = $cfy ? (float) \App\Models\KpiAllocation::where('branch_id',$this->record->id)->where('period_type','yearly')->whereDate('period_start',$cfy->start_date)->whereDate('period_end',$cfy->end_date)->sum('weight_percent') : 0;
+                    $remainingWeight = max(100 - $usedWeight, 0);
                 @endphp
                 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-                    <div style="font-size:12px;color:#64748b;">Current FY: <span style="font-weight:700;color:#0f172a;">{{ ->name ?? '-' }}</span></div>
+                    <div style="font-size:12px;color:#64748b;">Current FY: <span style="font-weight:700;color:#0f172a;">{{ $cfy?->name ?? '-' }}</span></div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;border:1px solid #bfdbfe;">Assigned: {{ number_format(,2) }}%</span>
-                        <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#f0fdf4;color:#166534;font-size:12px;font-weight:700;border:1px solid #bbf7d0;">Remaining: {{ number_format(,2) }}%</span>
+                        <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;border:1px solid #bfdbfe;">Assigned: {{ number_format($usedWeight,2) }}%</span>
+                        <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#f0fdf4;color:#166534;font-size:12px;font-weight:700;border:1px solid #bbf7d0;">Remaining: {{ number_format($remainingWeight,2) }}%</span>
                     </div>
                 </div>
                 <div style="display:inline-flex;gap:8px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:12px;padding:6px;">
