@@ -20,7 +20,7 @@ class UserGroupResource extends Resource
     protected static ?string $model = UserGroup::class;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
-    protected static ?string $navigationLabel = 'User Groups';
+    protected static ?string $navigationLabel = 'Employee Groups';
     protected static string|\UnitEnum|null $navigationGroup = 'Administration';
     protected static ?int $navigationSort = 1;
 

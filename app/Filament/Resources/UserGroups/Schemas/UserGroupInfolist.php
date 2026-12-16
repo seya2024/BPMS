@@ -55,7 +55,7 @@ class UserGroupInfolist
                             ->label('')
                             ->schema([
                                 TextEntry::make('name')
-                                    ->label('User Name'),
+                                    ->label('Employee Name'),
 
                                 TextEntry::make('email')
                                     ->label('Email'),

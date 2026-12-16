@@ -32,7 +32,7 @@ class UserGroupsTable
                     ->toggleable(),
 
                 TextColumn::make('users_count')
-                    ->label('Users')
+                    ->label('Employees')
                     ->counts('users')
                     ->sortable(),
 
