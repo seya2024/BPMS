@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch' }">
+    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch', openAchievementGroups: {} }">
         <div style="border:0.5px solid #dbeafe;border-radius:28px;background:linear-gradient(135deg,#0f172a 0%,#1e40af 45%,#3b82f6 100%);padding:30px;color:#fff;box-shadow:0 20px 45px rgba(15,23,42,.20);position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:999px;background:rgba(255,255,255,.08);"></div>
             <div style="position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:999px;background:rgba(255,255,255,.06);"></div>
@@ -265,11 +265,21 @@
                     <th style="{{ $th }}">Employee / KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Percentage</th>
                 </tr></thead><tbody>
                 @forelse($this->getEmployeeAchievements() as $group)
-                    <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;">
-                        <td colspan="4" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">{{ $group->employee?->name ?? 'Unknown Employee' }}</td>
+                    @php $aKey = 'emp_' . md5(($group->employee?->id ?? 'x') . '_' . ($group->employee?->name ?? 'u')); @endphp
+                    <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;" @click="openAchievementGroups['{{ $aKey }}'] = !openAchievementGroups['{{ $aKey }}']">
+                        <td colspan="4" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                <span>{{ $group->employee?->name ?? 'Unknown Employee' }}</span>
+                                <span style="display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
+                                    <span>{{ count($group->kpis) }} KPI(s)</span>
+                                    <x-filament::icon icon="heroicon-o-chevron-down" class="h-4 w-4" x-show="openAchievementGroups['{{ $aKey }}']" />
+                                    <x-filament::icon icon="heroicon-o-chevron-right" class="h-4 w-4" x-show="!openAchievementGroups['{{ $aKey }}']" />
+                                </span>
+                            </div>
+                        </td>
                     </tr>
                     @foreach($group->kpis as $row)
-                        <tr style="border-top:1px solid #eef2f7;">
+                        <tr x-show="openAchievementGroups['{{ $aKey }}']" style="border-top:1px solid #eef2f7;">
                             <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row->kpi_name ?? '-' }}</td>
                             <td style="{{ $td }}">{{ number_format((float) $row->target, 2) }}</td>
                             <td style="{{ $td }}">{{ number_format((float) $row->actual, 2) }}</td>
