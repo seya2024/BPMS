@@ -15,7 +15,8 @@ class ListUsers extends ListRecords
         return [
             CreateAction::make()
                 ->modalWidth('5xl')
-                ->label('Register Employee'),
+                ->label('Register Employee')
+                ->successRedirectUrl(fn ($record) => UserResource::getUrl('view', ['record' => $record])),
         ];
     }
 }

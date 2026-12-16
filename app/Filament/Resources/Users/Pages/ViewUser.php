@@ -122,6 +122,11 @@ class ViewUser extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            \Filament\Actions\Action::make('back')
+                ->label('Back')
+                ->icon('heroicon-o-arrow-left')
+                ->color('gray')
+                ->url(\App\Filament\Resources\Users\UserResource::getUrl('index')),
             EditAction::make(),
 
             \Filament\Actions\ActionGroup::make([
