@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
 use App\Filament\Pages\DailyBusinessPerformance;
 use App\Filament\Pages\Dashboard;
 use Filament\Http\Middleware\Authenticate;
@@ -31,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
 
-            ->login()
+            ->login(Login::class)
 
             ->colors([
                 'primary' => Color::Blue,
@@ -101,3 +102,4 @@ class AdminPanelProvider extends PanelProvider
         );
     }
 }
+

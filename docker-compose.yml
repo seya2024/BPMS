@@ -1,0 +1,48 @@
+name: bpms
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bpms-app:production
+    container_name: bpms-app
+    ports:
+      - "8001:80"
+    env_file:
+      - .env.docker
+    volumes:
+      - storage:/var/www/html/storage
+      - bootstrap_cache:/var/www/html/bootstrap/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/admin/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11
+    container_name: bpms-db
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-bpms}
+      MARIADB_USER: ${DB_USERNAME:-bpms}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-bpms}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-bpms-root}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  storage:
+  bootstrap_cache:
