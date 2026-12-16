@@ -39,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Blue,
             ])
 
-            ->passwordReset()
+            ->passwordReset(\App\Filament\Auth\RequestPasswordReset::class)
             ->topNavigation()
             ->maxContentWidth(Width::Full)
             ->brandName('Dashen Bank - BPMS')
