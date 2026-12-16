@@ -562,6 +562,7 @@ class ViewBranch extends ViewRecord
                 'id' => $a->id,
                 'kpi_id' => $a->kpi_id,
                 'kpi_name' => $a->kpi?->name ?? '-',
+                'yearly_target' => $target,
                 'target_value' => $target,
                 'actual_value' => (float) $actual,
                 'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
@@ -627,7 +628,7 @@ class ViewBranch extends ViewRecord
                         $actual = $this->sumActual($first->kpi_id, $first->period_start, $first->period_end);
                         $target = (float) $group->sum('target_value');
                         return (object) [
-                            'id' => null, 'kpi_name' => $first->kpi?->name ?? '-', 'target_value' => $target,
+                            'id' => null, 'kpi_name' => $first->kpi?->name ?? '-', 'yearly_target' => $target, 'target_value' => $target,
                             'actual_value' => (float) $actual, 'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
                             'period_start' => $first->period_start, 'period_end' => $first->period_end,
                             'status' => $first->is_active ? 'active' : 'inactive', 'period_type' => $first->period_type ?? 'yearly', 'derived' => false,
@@ -654,6 +655,7 @@ class ViewBranch extends ViewRecord
             'kpi_name' => ($yearly->kpi?->name ?? '-'),
             'period_label' => $label,
             'group_label' => $group,
+            'yearly_target' => (float) $yearly->target_value,
             'target_value' => $target,
             'actual_value' => (float) $actual,
             'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,

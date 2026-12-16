@@ -145,7 +145,7 @@
             <div style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;">
                     <thead style="background:#fff;"><tr>
-                        <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Progress</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
+                        <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Yearly Target</th><th style="{{ $th }}">Expected (Cascaded)</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th><th style="{{ $th }}">Actions</th>
                     </tr></thead>
                     <tbody>
                     @foreach($periodTabs as $pKey => $pLabel)
@@ -156,7 +156,7 @@
                                 : collect(['All' => $rows]);
                         @endphp
                         @if($rows->isEmpty())
-                            <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #eef2f7;"><td colspan="7" style="padding:30px;text-align:center;color:#64748b;">No {{ strtolower($pLabel) }} KPI targets found.</td></tr>
+                            <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #eef2f7;"><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No {{ strtolower($pLabel) }} KPI targets found.</td></tr>
                         @else
                             @foreach($grouped as $groupLabel => $groupRows)
                                 @if(in_array($pKey, ['quarterly','monthly','weekly']))
@@ -183,16 +183,8 @@
                                     @endphp
                                     <tr x-show="{!! $rowShow !!}" style="border-top:1px solid #eef2f7;">
                                         <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->kpi_name ?? '-' }} @if(!empty($item->period_label) && in_array($pKey,['quarterly','monthly','weekly']))<span style="margin-left:6px;font-size:10px;color:#64748b;font-weight:600;">({{ $item->period_label }})</span>@elseif(($item->derived ?? false))<span style="margin-left:6px;font-size:10px;color:#64748b;font-weight:600;">(from yearly)</span>@endif</td>
-                                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->target_value, 2) }}</td>
-                                        <td style="{{ $td }}">{{ number_format((float) $item->actual_value, 2) }}</td>
-                                        <td style="{{ $td }}">
-                                            <div style="display:flex;align-items:center;gap:10px;min-width:160px;">
-                                                <div style="flex:1;height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
-                                                    <div style="height:100%;width:{{ min(max((float) ($progress ?? 0), 0), 100) }}%;background:{{ $pColor }};border-radius:999px;"></div>
-                                                </div>
-                                                <span style="font-size:12px;font-weight:800;color:{{ $pColor }};min-width:46px;">{{ $progress !== null ? $progress.'%' : '-' }}</span>
-                                            </div>
-                                        </td>
+                                        <td style="{{ $td }}color:#334155;">{{ number_format((float) ($item->yearly_target ?? $item->target_value), 2) }}</td>
+                                <td style="{{ $td }}font-weight:800;color:#0f172a;">{{ number_format((float) $item->target_value, 2) }}</td>
                                         <td style="{{ $td }};white-space:nowrap;">{{ optional($item->period_start)->format('Y-m-d') ?? $item->period_start }} - {{ optional($item->period_end)->format('Y-m-d') ?? $item->period_end }}</td>
                                         <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">{{ $item->status ?? '-' }}</span></td>
                                         <td style="{{ $td }}">
