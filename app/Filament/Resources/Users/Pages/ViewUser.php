@@ -125,14 +125,21 @@ class ViewUser extends ViewRecord
 
     public function saveAssignment(): void
     {
-        $data = $this->validate([
+        $rules = [
             'assignment_district_id' => 'nullable|exists:districts,id',
             'assignment_branch_id' => 'nullable|exists:branches,id',
             'assignment_grade' => 'nullable|string|max:50',
             'assignment_position_id' => 'nullable|exists:job_positions,id',
-            'assignment_effective_date' => 'nullable|date|after_or_equal:today',
+            'assignment_effective_date' => 'nullable|date',
             'assignment_assigned_by' => 'nullable|exists:users,id',
-        ]);
+        ];
+
+        $currentEffective = optional($this->record->effective_date)->format('Y-m-d');
+        if (($this->assignment_effective_date ?: null) !== ($currentEffective ?: null)) {
+            $rules['assignment_effective_date'] = 'nullable|date|after_or_equal:today';
+        }
+
+        $data = $this->validate($rules);
 
         $payload = [
             'district_id' => $data['assignment_district_id'] ?: null,
