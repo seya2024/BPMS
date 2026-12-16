@@ -29,6 +29,8 @@ class ViewBranch extends ViewRecord
 
     public array $dailyActualInputs = [];
 
+    public array $dailyRemarks = [];
+
     public function mount($record): void
     {
         parent::mount($record);
@@ -44,6 +46,7 @@ class ViewBranch extends ViewRecord
     public function loadDailyActualInputs(): void
     {
         $this->dailyActualInputs = [];
+        $this->dailyRemarks = [];
         $date = $this->businessDate ?: now()->toDateString();
         $employees = User::query()->where('branch_id', $this->record->id)->orderBy('name')->get();
         $svc = app(\App\Services\KpiTargetDistributionService::class);
@@ -56,6 +59,12 @@ class ViewBranch extends ViewRecord
                 ->where('branch_id', $this->record->id)
                 ->with('kpi')
                 ->get();
+
+            $report = \App\Models\DailyPerformanceReport::query()
+                ->where('employee_id', $emp->id)
+                ->whereDate('business_date', $date)
+                ->first();
+            $this->dailyRemarks[$emp->id] = $report?->employee_remarks;
 
             foreach ($assignments as $a) {
                 $existing = \App\Models\DailyPerformanceItem::query()
@@ -169,7 +178,7 @@ class ViewBranch extends ViewRecord
             if (empty($items)) continue;
 
             try {
-                \App\Services\DailyPerformanceSubmissionService::submit($employee, $date, $items);
+                \App\Services\DailyPerformanceSubmissionService::submit($employee, $date, $items, $this->dailyRemarks[$employee->id] ?? null);
             } catch (\Illuminate\Validation\ValidationException $e) {
                 Notification::make()
                     ->title('Could not submit for ' . ($employee->name ?? 'employee'))

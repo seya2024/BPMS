@@ -373,19 +373,25 @@
         </div>
 
         <div x-show="tab==='daily_actual'" x-cloak style="{{ $panel }}">
-            <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
-                <div>
-                    <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
-                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Select business day (today or past 3 days), then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
-                </div>
-                <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+            <div style="{{ $head }}">
+                <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                     <div>
-                        <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Business Day</label>
-                        <input type="date" wire:model.live="businessDate" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
+                        <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
+                        <div style="font-size:12px;color:#64748b;margin-top:4px;">Select business day (today or past 3 days), then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
                     </div>
                     <button type="button" wire:click="saveDailyActuals" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
                         <x-filament::icon icon="heroicon-o-paper-airplane" class="h-4 w-4" /> Submit for Approval
                     </button>
+                </div>
+                <div style="margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <label style="font-size:12px;font-weight:800;color:#334155;">Business Day</label>
+                        <input type="date" wire:model.live="businessDate" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
+                    </div>
+                    <div style="font-size:12px;color:#64748b;">
+                        <span style="font-weight:800;color:#334155;">Immediate Supervisor:</span>
+                        <span>{{ auth()->user()?->supervisor?->name ?? '-' }}</span>
+                    </div>
                 </div>
             </div>
             <div style="overflow:auto;">
@@ -423,6 +429,16 @@
                                 </td>
                             </tr>
                         @endforeach
+                        <tr x-show="openDailyGroups['{{ $dKey }}']" style="border-top:1px solid #eef2f7;background:#fcfcfd;">
+                            <td style="{{ $td }}padding-left:28px;color:#64748b;font-weight:600;">Remark</td>
+                            <td colspan="2" style="{{ $td }}">
+                                @if((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id())
+                                    <input type="text" wire:model.defer="dailyRemarks.{{ $group['employee_id'] }}" placeholder="Add remark (optional)" style="width:100%;max-width:420px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
+                                @else
+                                    <span style="color:#64748b;">{{ $dailyRemarks[$group['employee_id']] ?? '-' }}</span>
+                                @endif
+                            </td>
+                        </tr>
                     @empty
                         <tr><td colspan="3" style="padding:30px;text-align:center;color:#64748b;">No employee KPI assignments found for this branch.</td></tr>
                     @endforelse
