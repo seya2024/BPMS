@@ -1,5 +1,9 @@
 <x-filament-panels::page>
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ viewMode: @js($this->viewMode) }">
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">Grid View</button>
+            <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">List View</button>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
             <div>
                 <div style="font-size:12px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.04em;">{{ $this->record->location_type ?? 'Unclassified' }}</div>
@@ -36,7 +40,7 @@
                 <div style="border-top:0.5px solid #e5e7eb;"></div>
                 <div style="padding:18px;">
 
-                @if($this->viewMode === 'grid')
+                <div x-show="viewMode === 'grid'">
                     <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;" class="district-branch-grid">
                         @foreach($branches as $branch)
                             <div style="position:relative;border:0.5px solid #e5e7eb;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);box-shadow:0 4px 12px rgba(15,23,42,.04);transition:transform .16s ease, box-shadow .16s ease;">
@@ -70,7 +74,8 @@
                             </div>
                         @endforeach
                     </div>
-                @else
+                </div>
+                <div x-show="viewMode === 'list'" x-cloak>
                     <div style="overflow:auto;border:0.5px solid #e5e7eb;border-radius:16px;background:#fff;">
                         <table style="width:100%;border-collapse:collapse;font-size:14px;">
                             <thead style="background:#f8fafc;">
@@ -95,7 +100,7 @@
                             </tbody>
                         </table>
                     </div>
-                @endif
+                </div>
                 </div>
             </details>
         @endforeach

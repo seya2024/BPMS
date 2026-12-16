@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ viewMode: @js($viewMode), classification: @js($classification) }">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap gap-2">
                 @foreach(['all' => 'All Districts', 'City' => 'City', 'Upcountry' => 'Upcountry'] as $value => $label)
@@ -13,13 +13,17 @@
                     </x-filament::button>
                 @endforeach
             </div>
-            <div style="font-size:13px;color:#6b7280;">{{ $this->getDistrictCards()->count() }} districts</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">Grid View</button>
+                <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">List View</button>
+                <div style="font-size:13px;color:#6b7280;">{{ $this->getDistrictCards()->count() }} districts</div>
+            </div>
         </div>
 
-        @if($viewMode === 'grid')
+        <div x-show="viewMode === 'grid'">
             <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;" class="district-grid-cards">
                 @foreach($this->getDistrictCards() as $district)
-                    <div style="display:block;position:relative;overflow:hidden;border:0.5px solid #e5e7eb;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:0;box-shadow:0 10px 25px rgba(15,23,42,.06);transition:transform .18s ease, box-shadow .18s ease;">
+                    <div style="display:block;position:relative;overflow:hidden;border:0.5px solid #e5e7eb;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:0;box-shadow:0 10px 25px rgba(15,23,42,.06);transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;">
                         <div style="height:6px;background:linear-gradient(90deg,#2563eb 0%,#0ea5e9 100%);"></div>
                         <button type="button" wire:click="mountAction('editDistrict', { record: {{ $district->id }} })"
                            title="Edit"
@@ -33,7 +37,7 @@
                                         {{ $district->location_type ?? 'Unclassified' }}
                                     </div>
                                     <div style="margin-top:10px;font-size:18px;line-height:1.2;font-weight:800;color:#0f172a;">{{ $district->name }}</div>
-                                    <div style="margin-top:6px;font-size:11px;color:#64748b;">District performance overview</div>
+                                    <div style="margin-top:6px;font-size:12px;color:#64748b;">District performance overview</div>
                                 </div>
                                 <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(37,99,235,.25);flex-shrink:0;">
                                     <x-filament::icon icon="heroicon-o-building-office-2" class="h-5 w-5" />
@@ -60,7 +64,6 @@
                 @endforeach
             </div>
             <style>
-                .district-grid-cards > div { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
                 .district-grid-cards > div:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 22px 40px rgba(37,99,235,.14); border-color:#93c5fd !important; }
                 .district-grid-cards > div:hover .district-open-cta { transform: translateX(4px); }
                 .district-open-cta { transition: transform .2s ease; display:inline-block; }
@@ -68,8 +71,10 @@
                 @media (max-width: 1024px) { .district-grid-cards { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }
                 @media (max-width: 640px) { .district-grid-cards { grid-template-columns: repeat(1,minmax(0,1fr)) !important; } }
             </style>
-        @else
+        </div>
+
+        <div x-show="viewMode === 'list'" x-cloak>
             {{ $this->table }}
-        @endif
+        </div>
     </div>
 </x-filament-panels::page>

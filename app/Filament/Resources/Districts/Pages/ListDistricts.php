@@ -19,6 +19,22 @@ class ListDistricts extends ListRecords
     public string $viewMode = 'grid';
     public string $classification = 'all';
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()->createAnother(true)->label('Add New District')
+                ->icon('heroicon-o-plus')
+                ->outlined()
+                ->size('sm'),
+        ];
+    }
+
+    protected function getActions(): array
+    {
+        return array_merge(parent::getActions(), [
+            $this->editDistrictAction(),
+        ]);
+    }
 
     public function editDistrictAction(): Action
     {
@@ -35,28 +51,7 @@ class ListDistricts extends ListRecords
             ])
             ->action(function (array $data, array $arguments): void {
                 District::query()->whereKey($arguments['record'])->update($data);
-                $this->redirect(DistrictResource::getUrl('index', ['viewMode' => $this->viewMode, 'classification' => $this->classification]));
             });
-    }
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('listView')
-                ->label('List View')
-                ->icon('heroicon-o-list-bullet')
-                ->color($this->viewMode === 'list' ? 'primary' : 'gray')
-                ->outlined()->size('sm')->action(fn () => $this->viewMode = 'list'),
-            Action::make('gridView')
-                ->label('Grid View')
-                ->icon('heroicon-o-squares-2x2')
-                ->color($this->viewMode === 'grid' ? 'primary' : 'gray')
-                ->outlined()->size('sm')->action(fn () => $this->viewMode = 'grid'),
-            CreateAction::make()->createAnother(true)->label('Add New District')
-                ->icon('heroicon-o-plus')
-                ->outlined()
-                ->size('sm'),
-        ];
     }
 
     public function setClassification(string $value): void
