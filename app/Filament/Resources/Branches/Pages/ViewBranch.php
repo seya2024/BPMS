@@ -67,13 +67,13 @@ class ViewBranch extends ViewRecord
             $this->dailyRemarks[$emp->id] = $report?->employee_remarks;
 
             foreach ($assignments as $a) {
-                $existing = \App\Models\DailyPerformanceItem::query()
+                $existingItem = \App\Models\DailyPerformanceItem::query()
                     ->where('kpi_id', $a->kpi_id)
                     ->whereHas('report', fn($q) => $q->where('employee_id', $emp->id)->whereDate('business_date', $date))
-                    ->value('actual_value');
+                    ->first();
 
                 $key = $emp->id . '_' . $a->kpi_id;
-                $this->dailyActualInputs[$key] = $existing !== null ? (float)$existing : null;
+                $this->dailyActualInputs[$key] = $existingItem?->actual_value !== null ? (float)$existingItem->actual_value : null;
             }
         }
     }
@@ -110,15 +110,33 @@ class ViewBranch extends ViewRecord
             $onLeave = ($emp->leave_status ?? 'active') === 'on_leave';
             $rows = [];
             foreach ($assignments as $a) {
+                $existingItem = \App\Models\DailyPerformanceItem::query()
+                    ->where('kpi_id', $a->kpi_id)
+                    ->whereHas('report', fn($q) => $q->where('employee_id', $emp->id)->whereDate('business_date', $date))
+                    ->first();
+
                 $key = $emp->id . '_' . $a->kpi_id;
+                $actual = $existingItem?->actual_value !== null ? (float) $existingItem->actual_value : null;
+                $this->dailyActualInputs[$key] = $actual;
+                $target = $onLeave ? 0.0 : round(((float) $a->target_value) / $wd, 4);
+                $percent = ($actual !== null && $target > 0) ? round(($actual / $target) * 100, 1) : null;
+                $itemStatus = $existingItem?->status ?? null;
+                $statusLabel = 'Not Submitted';
+                if ($itemStatus === 'approved') { $statusLabel = 'Approved'; }
+                elseif ($itemStatus === 'rejected') { $statusLabel = 'Rejected'; }
+                elseif ($existingItem !== null) { $statusLabel = 'Pending'; }
+
                 $rows[] = [
                     'key' => $key,
                     'employee_id' => $emp->id,
                     'kpi_id' => $a->kpi_id,
                     'kpi_name' => $a->kpi?->name ?? '-',
-                    'daily_target' => $onLeave ? 0.0 : round(((float)$a->target_value) / $wd, 4),
+                    'daily_target' => $target,
                     'assignment_id' => $a->id,
                     'on_leave' => $onLeave,
+                    'actual' => $actual,
+                    'percent' => $percent,
+                    'status' => $statusLabel,
                 ];
             }
             $groups[] = [
@@ -131,7 +149,6 @@ class ViewBranch extends ViewRecord
 
         return $groups;
     }
-
     public function saveDailyActuals(): void
     {
         $date = $this->businessDate ?: null;

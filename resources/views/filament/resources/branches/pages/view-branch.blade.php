@@ -437,12 +437,14 @@
                         <th style="{{ $th }}">Employee / KPI</th>
                         <th style="{{ $th }}">Daily Target</th>
                         <th style="{{ $th }}">Daily Actual</th>
+                        <th style="{{ $th }}">Percent</th>
+                        <th style="{{ $th }}">Status</th>
                     </tr></thead>
                     <tbody>
                     @forelse($this->getDailyActualFormRows() as $group)
                         @php $dKey = 'daily_' . md5($group['employee_id'] . '_' . $group['employee_name']); @endphp
                         <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;" @click="openDailyGroups['{{ $dKey }}'] = !openDailyGroups['{{ $dKey }}']">
-                            <td colspan="3" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
+                            <td colspan="5" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                                     <span>{{ $group['employee_name'] }}</span>
                                     <span style="display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
@@ -454,26 +456,34 @@
                             </td>
                         </tr>
                         @foreach($group['rows'] as $row)
+                            @php
+                                $canEditActual = ((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id());
+                                $rowStatus = $this->getCurrentDailyReportStatus();
+                                $isLocked = $rowStatus === 'final_approved';
+                                $st = $row['status'] ?? 'Not Submitted';
+                                $stBg = $st === 'Approved' ? '#ecfdf5' : ($st === 'Rejected' ? '#fef2f2' : ($st === 'Pending' ? '#fffbeb' : '#f1f5f9'));
+                                $stColor = $st === 'Approved' ? '#166534' : ($st === 'Rejected' ? '#b91c1c' : ($st === 'Pending' ? '#b45309' : '#64748b'));
+                                $stBorder = $st === 'Approved' ? '#bbf7d0' : ($st === 'Rejected' ? '#fecaca' : ($st === 'Pending' ? '#fde68a' : '#e2e8f0'));
+                            @endphp
                             <tr x-show="openDailyGroups['{{ $dKey }}']" style="border-top:1px solid #eef2f7;">
                                 <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row['kpi_name'] }}</td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$row['daily_target'], 4) }}</td>
                                 <td style="{{ $td }}">
-                                    @php
-                                        $canEditActual = ((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id());
-                                        $rowStatus = $this->getCurrentDailyReportStatus();
-                                        $isLocked = $rowStatus === 'final_approved';
-                                    @endphp
                                     @if($canEditActual && ! $isLocked)
                                         <input type="number" step="any" wire:model.defer="dailyActualInputs.{{ $row['key'] }}" placeholder="Enter actual" style="width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
                                     @else
                                         <input type="number" value="{{ $dailyActualInputs[$row['key']] ?? '' }}" disabled placeholder="-" style="width:160px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:#f9fafb;color:#6b7280;" />
                                     @endif
                                 </td>
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row['percent'] !== null ? number_format((float)$row['percent'], 1).'%' : '-' }}</td>
+                                <td style="{{ $td }}">
+                                    <span style="display:inline-flex;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;background:{{ $stBg }};color:{{ $stColor }};border:1px solid {{ $stBorder }};">{{ $st }}</span>
+                                </td>
                             </tr>
                         @endforeach
                         <tr x-show="openDailyGroups['{{ $dKey }}']" style="border-top:1px solid #eef2f7;background:#fcfcfd;">
                             <td style="{{ $td }}padding-left:28px;color:#64748b;font-weight:600;">Remark</td>
-                            <td colspan="2" style="{{ $td }}">
+                            <td colspan="4" style="{{ $td }}">
                                 @if((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id())
                                     <input type="text" wire:model.defer="dailyRemarks.{{ $group['employee_id'] }}" placeholder="Add remark (optional)" style="width:100%;max-width:420px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
                                 @else
@@ -482,7 +492,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" style="padding:30px;text-align:center;color:#64748b;">No employee KPI assignments found for this branch.</td></tr>
+                        <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No employee KPI assignments found for this branch.</td></tr>
                     @endforelse
                     </tbody>
                 </table>
