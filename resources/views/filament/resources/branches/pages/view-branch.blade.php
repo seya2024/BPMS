@@ -241,18 +241,18 @@
 
             <div x-show="achievementTab==='branch'" style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                    <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target (Sum)</th><th style="{{ $th }}">Actual (Sum)</th><th style="{{ $th }}">Achievement</th>
+                    <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Percentage</th><th style="{{ $th }}">Rank</th>
                 </tr></thead><tbody>
                 @forelse($this->getBranchAchievements() as $row)
-                    @php $pct = $row->avg_achievement !== null ? round((float)$row->avg_achievement,1) : null; @endphp
                     <tr style="border-top:1px solid #eef2f7;">
-                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->kpi?->name ?? '-' }}</td>
-                        <td style="{{ $td }}">{{ number_format((float) $row->target_total, 2) }}</td>
-                        <td style="{{ $td }}">{{ number_format((float) $row->actual_total, 2) }}</td>
-                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $pct !== null ? $pct.'%' : '-' }}</td>
+                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->kpi_name ?? '-' }}</td>
+                        <td style="{{ $td }}">{{ number_format((float) $row->target, 2) }}</td>
+                        <td style="{{ $td }}">{{ number_format((float) $row->actual, 2) }}</td>
+                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->percentage !== null ? number_format((float)$row->percentage, 1).'%' : '-' }}</td>
+                        <td style="{{ $td }}"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800;">{{ $row->rank }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No branch achievement data found.</td></tr>
+                    <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No branch achievement data found.</td></tr>
                 @endforelse
                 </tbody></table>
             </div>

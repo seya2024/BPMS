@@ -697,12 +697,51 @@ class ViewBranch extends ViewRecord
 
     public function getBranchAchievements()
     {
-        return \App\Models\DailyPerformanceItem::query()
-            ->selectRaw('kpi_id, SUM(actual_value) as actual_total, SUM(target_value) as target_total, AVG(achievement_percent) as avg_achievement')
-            ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
-            ->groupBy('kpi_id')
+        $allocations = \App\Models\KpiAllocation::query()
+            ->where('branch_id', $this->record->id)
+            ->where('period_type', 'yearly')
             ->with('kpi')
             ->get();
+
+        $rows = $allocations->map(function ($a) {
+            $actual = (float) \App\Models\DailyPerformanceItem::query()
+                ->where('kpi_id', $a->kpi_id)
+                ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
+                ->sum('actual_value');
+            $target = (float) $a->target_value;
+            $pct = $target > 0 ? round(($actual / $target) * 100, 1) : null;
+            return (object) [
+                'kpi_name' => $a->kpi?->name ?? '-',
+                'target' => $target,
+                'actual' => $actual,
+                'percentage' => $pct,
+            ];
+        });
+
+        // include KPIs with performance but no yearly allocation
+        if ($rows->isEmpty()) {
+            $rows = \App\Models\DailyPerformanceItem::query()
+                ->selectRaw('kpi_id, SUM(actual_value) as actual_total, SUM(target_value) as target_total')
+                ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
+                ->groupBy('kpi_id')
+                ->with('kpi')
+                ->get()
+                ->map(function ($r) {
+                    $target = (float) $r->target_total;
+                    $actual = (float) $r->actual_total;
+                    return (object) [
+                        'kpi_name' => $r->kpi?->name ?? '-',
+                        'target' => $target,
+                        'actual' => $actual,
+                        'percentage' => $target > 0 ? round(($actual / $target) * 100, 1) : null,
+                    ];
+                });
+        }
+
+        return $rows->sortByDesc('percentage')->values()->map(function ($row, $i) {
+            $row->rank = $i + 1;
+            return $row;
+        });
     }
 
     public function getEmployeeAchievements()
