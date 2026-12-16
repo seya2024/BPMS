@@ -69,25 +69,18 @@ class ViewBranch extends ViewRecord
         }
     }
 
-    protected function canManageBranchActuals(): bool
-    {
-        $u = auth()->user();
-        if (! $u) return false;
-        if (method_exists($u, 'isSuperAdmin') && $u->isSuperAdmin()) return true;
-        return $u->hasAnyRole(['super-admin', 'super_admin', 'Super Admin', 'admin', 'Admin', 'District Manager', 'Branch Manager', 'Supervisor', 'HR']);
-    }
-
     public function getDailyActualFormRows(): array
     {
         $date = $this->businessDate ?: now()->toDateString();
         $svc = app(\App\Services\KpiTargetDistributionService::class);
         $fy = \App\Models\FinancialYear::where('status','OPEN')->first();
         $wd = ($fy) ? max($svc->countWorkingDays(\Carbon\Carbon::parse($fy->start_date), \Carbon\Carbon::parse($fy->end_date), $this->record->id),1) : 1;
-        $employeesQuery = User::query()->where('branch_id', $this->record->id)->orderBy('name');
-        if (! $this->canManageBranchActuals()) {
-            $employeesQuery->where('id', auth()->id());
-        }
-        $employees = $employeesQuery->get();
+        // Only the employee can fill/submit their own daily actuals.
+        $employees = User::query()
+            ->where('branch_id', $this->record->id)
+            ->where('id', auth()->id())
+            ->orderBy('name')
+            ->get();
         $groups = [];
 
         foreach ($employees as $emp) {
@@ -143,7 +136,8 @@ class ViewBranch extends ViewRecord
         foreach ($groups as $group) {
             $employee = User::query()->where('branch_id', $this->record->id)->find($group['employee_id']);
             if (!$employee) continue;
-            if (! $this->canManageBranchActuals() && (int) $employee->id !== (int) auth()->id()) {
+            // Only own submission allowed.
+            if ((int) $employee->id !== (int) auth()->id()) {
                 continue;
             }
 
