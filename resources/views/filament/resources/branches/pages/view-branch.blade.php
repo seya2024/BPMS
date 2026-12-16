@@ -396,16 +396,20 @@
                 <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                     <div>
                         <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
-                        <div style="font-size:12px;color:#64748b;margin-top:4px;">Select today's business day only, then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
+                        <div style="font-size:12px;color:#64748b;margin-top:4px;">Select a business day to view records. Only today is editable; past days are view-only. After submit, status is pending until approved (editable before approval).</div>
                     </div>
-                    <button type="button" wire:click="saveDailyActuals" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
-                        <x-filament::icon icon="heroicon-o-paper-airplane" class="h-4 w-4" /> Submit for Approval
-                    </button>
+                    @if(($this->businessDate ?: now()->toDateString()) === now()->toDateString())
+                        <button type="button" wire:click="saveDailyActuals" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                            <x-filament::icon icon="heroicon-o-paper-airplane" class="h-4 w-4" /> Submit for Approval
+                        </button>
+                    @else
+                        <span style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #e5e7eb;background:#f8fafc;color:#64748b;font-size:12px;font-weight:700;">View only (past date)</span>
+                    @endif
                 </div>
                 <div style="margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
                     <div style="display:flex;align-items:center;gap:10px;">
                         <label style="font-size:12px;font-weight:800;color:#334155;">Business Day</label>
-                        <input type="date" wire:model.live="businessDate" min="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
+                        <input type="date" wire:model.live="businessDate" max="{{ now()->toDateString() }}" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
                     </div>
                     <div style="font-size:12px;color:#64748b;">
                         <span style="font-weight:800;color:#334155;">Immediate Supervisor:</span>
@@ -459,7 +463,8 @@
                             @php
                                 $canEditActual = ((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id());
                                 $rowStatus = $this->getCurrentDailyReportStatus();
-                                $isLocked = $rowStatus === 'final_approved';
+                                $isTodayDate = ($this->businessDate ?: now()->toDateString()) === now()->toDateString();
+                                $isLocked = ($rowStatus === 'final_approved') || (! $isTodayDate);
                                 $st = $row['status'] ?? 'Not Submitted';
                                 $stBg = $st === 'Approved' ? '#ecfdf5' : ($st === 'Rejected' ? '#fef2f2' : ($st === 'Pending' ? '#fffbeb' : '#f1f5f9'));
                                 $stColor = $st === 'Approved' ? '#166534' : ($st === 'Rejected' ? '#b91c1c' : ($st === 'Pending' ? '#b45309' : '#64748b'));
@@ -484,7 +489,8 @@
                         <tr x-show="openDailyGroups['{{ $dKey }}']" style="border-top:1px solid #eef2f7;background:#fcfcfd;">
                             <td style="{{ $td }}padding-left:28px;color:#64748b;font-weight:600;">Remark</td>
                             <td colspan="4" style="{{ $td }}">
-                                @if((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id())
+                                @php $isTodayDateRemark = ($this->businessDate ?: now()->toDateString()) === now()->toDateString(); @endphp
+                                @if(((int) $group['employee_id'] === (int) auth()->id() || (int) ($group['supervisor_id'] ?? 0) === (int) auth()->id()) && $isTodayDateRemark)
                                     <input type="text" wire:model.defer="dailyRemarks.{{ $group['employee_id'] }}" placeholder="Add remark (optional)" style="width:100%;max-width:420px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
                                 @else
                                     <span style="color:#64748b;">{{ $dailyRemarks[$group['employee_id']] ?? '-' }}</span>
