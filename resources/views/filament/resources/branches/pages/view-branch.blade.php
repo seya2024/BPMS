@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch', openAchievementGroups: {}, openDailyGroups: {} }">
+    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch', openAchievementGroups: {}, openDailyGroups: {}, openPendingGroups: {} }">
         <div style="border:0.5px solid #dbeafe;border-radius:28px;background:linear-gradient(135deg,#0f172a 0%,#1e40af 45%,#3b82f6 100%);padding:30px;color:#fff;box-shadow:0 20px 45px rgba(15,23,42,.20);position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:999px;background:rgba(255,255,255,.08);"></div>
             <div style="position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:999px;background:rgba(255,255,255,.06);"></div>
@@ -320,11 +320,16 @@
                     </tr></thead>
                     <tbody>
                     @forelse($this->getPendingApprovals() as $employeeId => $reports)
-                        @php $first = $reports->first(); @endphp
-                        <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;">
+                        @php $first = $reports->first(); $pKey = 'pending_' . md5((string)$employeeId); @endphp
+                        <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;" @click="openPendingGroups['{{ $pKey }}'] = !openPendingGroups['{{ $pKey }}']">
                             <td colspan="6" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
-                                {{ $first?->employee?->name ?? 'Unknown Employee' }}
-                                <span style="margin-left:8px;font-size:11px;color:#64748b;font-weight:600;">({{ $reports->count() }} report(s))</span>
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                    <span>{{ $first?->employee?->name ?? 'Unknown Employee' }} <span style="margin-left:8px;font-size:11px;color:#64748b;font-weight:600;">({{ $reports->count() }} report(s))</span></span>
+                                    <span style="display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
+                                        <x-filament::icon icon="heroicon-o-chevron-down" class="h-4 w-4" x-show="openPendingGroups['{{ $pKey }}']" />
+                                        <x-filament::icon icon="heroicon-o-chevron-right" class="h-4 w-4" x-show="!openPendingGroups['{{ $pKey }}']" />
+                                    </span>
+                                </div>
                             </td>
                         </tr>
                         @foreach($reports as $report)
@@ -336,7 +341,7 @@
                                     default => $report->status,
                                 };
                             @endphp
-                            <tr style="border-top:1px solid #eef2f7;background:#fcfcfd;">
+                            <tr x-show="openPendingGroups['{{ $pKey }}']" style="border-top:1px solid #eef2f7;background:#fcfcfd;">
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->business_date?->format('Y-m-d') ?? '-' }}</td>
                                 <td style="{{ $td }}" colspan="2"><span style="font-size:12px;color:#64748b;">Submitted report</span></td>
                                 <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->overall_score !== null ? number_format((float)$report->overall_score,2).'%' : '-' }}</td>
@@ -349,7 +354,7 @@
                                 </td>
                             </tr>
                             @foreach($report->items as $item)
-                                <tr style="border-top:1px solid #f1f5f9;">
+                                <tr x-show="openPendingGroups['{{ $pKey }}']" style="border-top:1px solid #f1f5f9;">
                                     <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $item->kpi?->name ?? '-' }}</td>
                                     <td style="{{ $td }}">{{ number_format((float) $item->target_value, 2) }}</td>
                                     <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->actual_value, 2) }}</td>
