@@ -10,7 +10,7 @@ use Filament\Resources\Pages\EditRecord;
 class EditDistrict extends EditRecord
 {
     protected static string $resource = DistrictResource::class;
-    protected ?string $maxContentWidth = '3xl';
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = '3xl';
 
     protected function getHeaderActions(): array
     {
