@@ -20,7 +20,9 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
-    protected static ?string $navigationLabel = 'List of Users';
+    protected static ?string $navigationLabel = 'Employees';
+    protected static ?string $modelLabel = 'Employee';
+    protected static ?string $pluralModelLabel = 'Employees';
     protected static string|\UnitEnum|null $navigationGroup = 'Administration';
     protected static ?int $navigationSort = 1;
 
