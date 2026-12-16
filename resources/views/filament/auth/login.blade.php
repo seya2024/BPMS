@@ -195,6 +195,9 @@
         .bpms-card .fi-sc { gap: 1.1rem; }
         .bpms-card .fi-fo-field-wrp-label span { font-weight: 600; }
         .bpms-card .fi-input-wrp { border-radius: 14px; background: #fbfdff; }
+        .bpms-card .fi-fo-field-wrp-error-message,
+        .bpms-card .fi-fo-field-wrp-error-message * { color: #dc2626 !important; }
+        .bpms-card .fi-input-wrp.fi-invalid { border-color: #ef4444 !important; }
 
         .bpms-submit {
             width: 100%;
