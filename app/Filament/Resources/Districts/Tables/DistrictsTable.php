@@ -47,7 +47,7 @@ class DistrictsTable
             ->groups([
                 'location_type',
             ])
-            ->defaultGroup('location_type')->collapsed()
+            ->defaultGroup('location_type')
             ->defaultSort('name')
             ->recordActions([
                 ViewAction::make()->icon('heroicon-o-eye')->label('Details'),
