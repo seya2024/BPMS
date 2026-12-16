@@ -857,6 +857,115 @@ class ViewBranch extends ViewRecord
         });
     }
 
+    public function recordDailyActualAction(): Action
+    {
+        return Action::make('recordDailyActual')
+            ->label('Record Daily Actual')
+            ->icon('heroicon-o-plus')
+            ->color('primary')
+            ->modalWidth('4xl')
+            ->form([
+                \Filament\Forms\Components\DatePicker::make('business_date')
+                    ->label('Business Day')
+                    ->default(now())
+                    ->required(),
+                Select::make('employee_id')
+                    ->label('Employee')
+                    ->options(fn () => User::query()->where('branch_id', $this->record->id)->orderBy('name')->pluck('name', 'id'))
+                    ->searchable()
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(function ($state, \Filament\Schemas\Components\Utilities\Set $set) {
+                        if (!$state) { $set('items', []); return; }
+                        $assignments = \App\Models\EmployeeKpiAssignment::query()
+                            ->where('employee_id', $state)
+                            ->where('branch_id', $this->record->id)
+                            ->with('kpi')
+                            ->get();
+                        $svc = app(\App\Services\KpiTargetDistributionService::class);
+                        $fy = \App\Models\FinancialYear::where('status','OPEN')->first();
+                        $wd = ($fy) ? max($svc->countWorkingDays(\Carbon\Carbon::parse($fy->start_date), \Carbon\Carbon::parse($fy->end_date), $this->record->id),1) : 1;
+                        $items = $assignments->map(fn($a) => [
+                            'kpi_id' => $a->kpi_id,
+                            'target_value' => round(((float)$a->target_value) / $wd, 4),
+                            'actual_value' => 0,
+                        ])->values()->all();
+                        $set('items', $items);
+                    }),
+                Repeater::make('items')
+                    ->label('Assigned KPIs (Daily Target / Daily Actual)')
+                    ->schema([
+                        Select::make('kpi_id')
+                            ->label('KPI')
+                            ->options(fn () => \App\Models\KPI::query()->orderBy('name')->pluck('name', 'id'))
+                            ->required()
+                            ->searchable()
+                            ->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+                        TextInput::make('target_value')->label('Daily Target')->numeric()->required(),
+                        TextInput::make('actual_value')->label('Daily Actual')->numeric()->required()->default(0),
+                    ])
+                    ->columns(3)
+                    ->default([])
+                    ->addActionLabel('Add KPI Row')
+                    ->minItems(1),
+            ])
+            ->action(function (array $data): void {
+                $employee = User::query()->where('branch_id', $this->record->id)->findOrFail($data['employee_id']);
+                $report = \App\Models\DailyPerformanceReport::updateOrCreate(
+                    [
+                        'employee_id' => $employee->id,
+                        'business_date' => $data['business_date'],
+                    ],
+                    [
+                        'branch_id' => $this->record->id,
+                        'district_id' => $this->record->district_id,
+                        'outlet_id' => null,
+                        'working_unit_type' => $this->record->parent_branch_id ? 'Outlet' : 'Branch',
+                        'supervisor_id' => $employee->supervisor_id,
+                        'status' => 'pending_supervisor',
+                        'is_final' => false,
+                        'submitted_by' => auth()->id(),
+                        'submitted_at' => now(),
+                    ]
+                );
+
+                $totalWeighted = 0;
+                $totalWeight = 0;
+                foreach (($data['items'] ?? []) as $row) {
+                    $target = (float) ($row['target_value'] ?? 0);
+                    $actual = (float) ($row['actual_value'] ?? 0);
+                    $pct = $target > 0 ? ($actual / $target) * 100 : 0;
+                    $weight = 0;
+                    $assignment = \App\Models\EmployeeKpiAssignment::query()
+                        ->where('employee_id', $employee->id)
+                        ->where('kpi_id', $row['kpi_id'])
+                        ->first();
+                    if ($assignment) $weight = (float) ($assignment->weight_percent ?? 0);
+                    \App\Models\DailyPerformanceItem::updateOrCreate(
+                        [
+                            'daily_performance_report_id' => $report->id,
+                            'kpi_id' => $row['kpi_id'],
+                        ],
+                        [
+                            'employee_kpi_assignment_id' => $assignment?->id,
+                            'target_value' => $target,
+                            'actual_value' => $actual,
+                            'achievement_percent' => round($pct, 2),
+                            'weighted_score' => round($pct * $weight / 100, 2),
+                        ]
+                    );
+                    $totalWeighted += ($pct * max($weight, 0));
+                    $totalWeight += max($weight, 0);
+                }
+
+                $overall = $totalWeight > 0 ? ($totalWeighted / $totalWeight) : 0;
+                $report->update(['overall_score' => round($overall, 2)]);
+
+                Notification::make()->title('Daily actual recorded')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
     public function getDailyActuals()
     {
         return \App\Models\DailyPerformanceItem::query()

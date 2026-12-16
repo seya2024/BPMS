@@ -299,9 +299,14 @@
         </div>
 
         <div x-show="tab==='daily_actual'" x-cloak style="{{ $panel }}">
-            <div style="{{ $head }}">
-                <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
-                <div style="font-size:12px;color:#64748b;margin-top:4px;">Daily actual performance entries for this branch</div>
+            <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+                <div>
+                    <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Daily actual performance entries for this branch (select Business Day, Employee, then enter actuals per KPI)</div>
+                </div>
+                <button type="button" wire:click="mountAction('recordDailyActual')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                    <x-filament::icon icon="heroicon-o-plus" class="h-4 w-4" /> Record Daily Actual
+                </button>
             </div>
             <div style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;">
