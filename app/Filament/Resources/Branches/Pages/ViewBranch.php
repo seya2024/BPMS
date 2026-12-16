@@ -1181,6 +1181,21 @@ class ViewBranch extends ViewRecord
             ->get();
     }
 
+    public function getLastThreeDaysActuals()
+    {
+        $from = now()->subDays(3)->toDateString();
+        return \App\Models\DailyPerformanceItem::query()
+            ->whereHas('report', fn ($q) => $q
+                ->where('branch_id', $this->record->id)
+                ->whereDate('business_date', '>=', $from))
+            ->with(['kpi', 'report.employee'])
+            ->join('daily_performance_reports', 'daily_performance_reports.id', '=', 'daily_performance_items.daily_performance_report_id')
+            ->orderByDesc('daily_performance_reports.business_date')
+            ->select('daily_performance_items.*')
+            ->limit(200)
+            ->get();
+    }
+
     public function getPendingApprovals()
     {
         return \App\Models\DailyPerformanceReport::query()

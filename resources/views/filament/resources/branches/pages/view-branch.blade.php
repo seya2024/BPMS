@@ -301,6 +301,34 @@
                 @endforelse
                 </tbody></table>
             </div>
+
+            <div style="border-top:0.5px solid #e5e7eb;padding:16px 20px;background:#f8fafc;">
+                <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:10px;">Last 3 Days Data</div>
+                <div style="overflow:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:0.5px solid #e5e7eb;border-radius:12px;overflow:hidden;">
+                        <thead><tr>
+                            <th style="{{ $th }}">Date</th>
+                            <th style="{{ $th }}">Employee</th>
+                            <th style="{{ $th }}">KPI</th>
+                            <th style="{{ $th }}">Target</th>
+                            <th style="{{ $th }}">Actual</th>
+                        </tr></thead>
+                        <tbody>
+                        @forelse($this->getLastThreeDaysActuals() as $item)
+                            <tr style="border-top:1px solid #eef2f7;">
+                                <td style="{{ $td }}">{{ $item->report?->business_date?->format('Y-m-d') ?? '-' }}</td>
+                                <td style="{{ $td }}">{{ $item->report?->employee?->name ?? '-' }}</td>
+                                <td style="{{ $td }}">{{ $item->kpi?->name ?? '-' }}</td>
+                                <td style="{{ $td }}">{{ number_format((float)$item->target_value,2) }}</td>
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$item->actual_value,2) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" style="padding:18px;text-align:center;color:#64748b;">No data for last 3 days.</td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
         <div x-show="tab==='pending_approval'" x-cloak style="{{ $panel }}">
@@ -386,7 +414,7 @@
                 <div style="margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
                     <div style="display:flex;align-items:center;gap:10px;">
                         <label style="font-size:12px;font-weight:800;color:#334155;">Business Day</label>
-                        <input type="date" wire:model.live="businessDate" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
+                        <input type="date" wire:model.live="businessDate" min="{{ now()->subDays(3)->toDateString() }}" max="{{ now()->toDateString() }}" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
                     </div>
                     <div style="font-size:12px;color:#64748b;">
                         <span style="font-weight:800;color:#334155;">Immediate Supervisor:</span>
