@@ -74,6 +74,28 @@ class ViewDistrict extends ViewRecord
         ];
     }
 
+    public function editBranchAction(): Action
+    {
+        return Action::make('editBranch')
+            ->label('Edit Branch')
+            ->modalHeading('Edit Branch')
+            ->fillForm(fn (array $arguments): array => Branch::query()->whereKey($arguments['record'])->first()?->only(['name','code','grade','bankingType_id']) ?? [])
+            ->form([
+                TextInput::make('code')->label('Code')->required()->maxLength(50),
+                TextInput::make('name')->label('Name')->required()->maxLength(255),
+                Select::make('grade')->label('Branch Grade')->options([
+                    'I'=>'I','II'=>'II','III'=>'III','IV'=>'IV','V'=>'V','VI'=>'VI','VIII'=>'VIII',
+                ])->required(),
+                Select::make('bankingType_id')->label('Banking Type')
+                    ->options(fn () => \App\Models\BankingType::query()->pluck('name','id')->all())
+                    ->searchable()->preload(),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                Branch::query()->whereKey($arguments['record'])->update($data);
+                $this->redirect(DistrictResource::getUrl('view', ['record' => $this->record, 'viewMode' => $this->viewMode]));
+            });
+    }
+
     public function getBranchGroups()
     {
         $branches = $this->record->branches()

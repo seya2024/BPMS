@@ -39,29 +39,35 @@
                 @if($this->viewMode === 'grid')
                     <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;" class="district-branch-grid">
                         @foreach($branches as $branch)
-                            <a href="{{ \App\Filament\Resources\Branches\BranchResource::getUrl('view', ['record' => $branch]) }}"
-                               style="display:block;border:0.5px solid #e5e7eb;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:14px;text-decoration:none;box-shadow:0 4px 12px rgba(15,23,42,.04);transition:transform .16s ease, box-shadow .16s ease;">
-                                <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                                    <div style="min-width:0;">
-                                        <div style="font-size:10px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.04em;">{{ $type }}</div>
-                                        <div style="margin-top:6px;font-size:14px;font-weight:700;color:#0f172a;line-height:1.3;">{{ $branch->name }}</div>
-                                        <div style="margin-top:4px;font-size:11px;color:#64748b;">Code: {{ $branch->code }}</div>
+                            <div style="position:relative;border:0.5px solid #e5e7eb;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);box-shadow:0 4px 12px rgba(15,23,42,.04);transition:transform .16s ease, box-shadow .16s ease;">
+                                <button type="button" wire:click="mountAction('editBranch', { record: {{ $branch->id }} })" title="Edit"
+                                    style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#2563eb;display:flex;align-items:center;justify-content:center;z-index:5;">
+                                    <x-filament::icon icon="heroicon-o-pencil-square" class="h-3.5 w-3.5" />
+                                </button>
+                                <a href="{{ \App\Filament\Resources\Branches\BranchResource::getUrl('view', ['record' => $branch]) }}"
+                                   style="display:block;padding:14px;text-decoration:none;">
+                                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding-right:28px;">
+                                        <div style="min-width:0;">
+                                            <div style="font-size:10px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.04em;">{{ $type }}</div>
+                                            <div style="margin-top:6px;font-size:14px;font-weight:700;color:#0f172a;line-height:1.3;">{{ $branch->name }}</div>
+                                            <div style="margin-top:4px;font-size:11px;color:#64748b;">Code: {{ $branch->code }}</div>
+                                        </div>
+                                        <div style="width:30px;height:30px;border-radius:10px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <x-filament::icon icon="heroicon-o-building-storefront" class="h-4 w-4" />
+                                        </div>
                                     </div>
-                                    <div style="width:30px;height:30px;border-radius:10px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                        <x-filament::icon icon="heroicon-o-building-storefront" class="h-4 w-4" />
+                                    <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                                        <div style="background:#f8fafc;border-radius:10px;padding:8px;">
+                                            <div style="font-size:10px;color:#64748b;">Staff</div>
+                                            <div style="margin-top:2px;font-size:16px;font-weight:800;color:#0f172a;">{{ $branch->employees_count ?? 0 }}</div>
+                                        </div>
+                                        <div style="background:#f8fafc;border-radius:10px;padding:8px;">
+                                            <div style="font-size:10px;color:#64748b;">Sub</div>
+                                            <div style="margin-top:2px;font-size:16px;font-weight:800;color:#0f172a;">{{ $branch->sub_branches_count ?? 0 }}</div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-                                    <div style="background:#f8fafc;border-radius:10px;padding:8px;">
-                                        <div style="font-size:10px;color:#64748b;">Staff</div>
-                                        <div style="margin-top:2px;font-size:16px;font-weight:800;color:#0f172a;">{{ $branch->employees_count ?? 0 }}</div>
-                                    </div>
-                                    <div style="background:#f8fafc;border-radius:10px;padding:8px;">
-                                        <div style="font-size:10px;color:#64748b;">Sub</div>
-                                        <div style="margin-top:2px;font-size:16px;font-weight:800;color:#0f172a;">{{ $branch->sub_branches_count ?? 0 }}</div>
-                                    </div>
-                                </div>
-                            </a>
+                                </a>
+                            </div>
                         @endforeach
                     </div>
                 @else

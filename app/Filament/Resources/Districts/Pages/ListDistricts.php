@@ -6,8 +6,9 @@ use App\Filament\Resources\Districts\DistrictResource;
 use App\Models\District;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListDistricts extends ListRecords
@@ -19,6 +20,25 @@ class ListDistricts extends ListRecords
     public string $classification = 'all';
 
     protected $queryString = ['viewMode', 'classification'];
+
+    public function editDistrictAction(): Action
+    {
+        return Action::make('editDistrict')
+            ->label('Edit')
+            ->modalHeading('Edit District')
+            ->fillForm(fn (array $arguments): array => District::query()->whereKey($arguments['record'])->first()?->only(['name','location_type']) ?? [])
+            ->form([
+                TextInput::make('name')->label('Name')->required()->maxLength(255),
+                Select::make('location_type')->label('Classification')->options([
+                    'City' => 'City',
+                    'Upcountry' => 'Upcountry',
+                ])->required(),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                District::query()->whereKey($arguments['record'])->update($data);
+                $this->redirect(DistrictResource::getUrl('index', ['viewMode' => $this->viewMode, 'classification' => $this->classification]));
+            });
+    }
 
     protected function getHeaderActions(): array
     {

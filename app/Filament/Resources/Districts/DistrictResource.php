@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Districts;
 
-use App\Filament\Resources\Districts\Pages\EditDistrict;
 use App\Filament\Resources\Districts\Pages\ListDistricts;
 use App\Filament\Resources\Districts\Pages\ViewDistrict;
 use App\Filament\Resources\Districts\Schemas\DistrictForm;
@@ -63,7 +62,6 @@ class DistrictResource extends Resource
         return [
             'index' => ListDistricts::route('/'),
             'view' => ViewDistrict::route('/{record}'),
-            'edit' => EditDistrict::route('/{record}/edit'),
         ];
     }
 }
