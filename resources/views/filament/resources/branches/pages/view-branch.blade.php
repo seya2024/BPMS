@@ -53,8 +53,8 @@
             if ($subCount > 0 || ! $this->record->parent_branch_id) {
                 $tabs['subbranches'] = ['Sub-Branches','heroicon-o-building-storefront', $subCount];
             }
-            $tabs['pending_approval'] = ['Pending Approval','heroicon-o-clock', \App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->whereIn('status',['pending_supervisor','pending_district','pending_hq'])->count()];
             $tabs['daily_actual'] = ['Daily Actual','heroicon-o-document-chart-bar', \App\Models\DailyPerformanceItem::whereHas('report', fn($q)=>$q->where('branch_id',$this->record->id))->count()];
+            $tabs['pending_approval'] = ['Pending Approval','heroicon-o-clock', \App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->whereIn('status',['pending_supervisor','pending_district','pending_hq'])->count()];
         @endphp
         <div style="display:inline-flex;gap:10px;flex-wrap:wrap;background:#ffffff;border:0.5px solid #e5e7eb;border-radius:16px;padding:8px;box-shadow:0 4px 12px rgba(15,23,42,.04);">
             @foreach($tabs as $key => $meta)
