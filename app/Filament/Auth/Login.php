@@ -39,12 +39,14 @@ class Login extends BaseLogin
                     ->required()
                     ->autocomplete('username')
                     ->autofocus()
+                    ->prefixIcon('heroicon-m-envelope')
                     ->extraInputAttributes(['class' => 'auth-input']),
                 TextInput::make('password')
                     ->label('Password')
                     ->password()
                     ->revealable()
                     ->required()
+                    ->prefixIcon('heroicon-m-lock-closed')
                     ->autocomplete('current-password'),
                 Checkbox::make('remember')
                     ->label('Remember me'),
