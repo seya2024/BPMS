@@ -417,7 +417,7 @@
         }
     </style>
 
-    <div class="bpms-login" x-data="{ mode: localStorage.getItem('bpms_login_mode') || 'classic' }" x-init="$watch('mode', v => localStorage.setItem('bpms_login_mode', v))" :class="'mode-' + mode">
+    <div class="bpms-login" x-data="{ mode: localStorage.getItem('bpms_login_mode_v2') || 'classic' }" x-init="$watch('mode', v => localStorage.setItem('bpms_login_mode_v2', v))" :class="'mode-' + mode">
         <section class="bpms-hero" aria-label="BPMS overview">
             <div class="bpms-glow bpms-glow-a"></div>
             <div class="bpms-glow bpms-glow-b"></div>
