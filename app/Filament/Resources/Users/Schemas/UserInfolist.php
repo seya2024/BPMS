@@ -29,17 +29,9 @@ class UserInfolist
                                     ->label('Domain')
                                     ->placeholder('-'),
 
-                                TextEntry::make('first_name')
-                                    ->label('First Name')
-                                    ->placeholder('-'),
-
-                                TextEntry::make('father_name')
-                                    ->label('Father Name')
-                                    ->placeholder('-'),
-
-                                TextEntry::make('last_name')
-                                    ->label('Last Name')
-                                    ->placeholder('-'),
+                                TextEntry::make('full_name')
+                                    ->label('Full Name')
+                                    ->state(fn ($record) => trim(collect([$record->first_name, $record->father_name, $record->last_name])->filter()->implode(' ')) ?: '-'),
 
                                 TextEntry::make('phone')
                                     ->label('Phone')

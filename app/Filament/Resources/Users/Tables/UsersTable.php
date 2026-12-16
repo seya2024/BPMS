@@ -29,20 +29,19 @@ class UsersTable
                     ->sortable()
                     ->toggleable(),
 
-                TextColumn::make('first_name')
-                    ->label('First Name')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('father_name')
-                    ->label('Father Name')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('last_name')
-                    ->label('Last Name')
-                    ->searchable()
-                    ->sortable(),
+                TextColumn::make('full_name')
+                    ->label('Full Name')
+                    ->state(fn ($record) => trim(collect([$record->first_name, $record->father_name, $record->last_name])->filter()->implode(' ')))
+                    ->searchable(query: function ($query, string $search): void {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('first_name', 'like', "%{$search}%")
+                              ->orWhere('father_name', 'like', "%{$search}%")
+                              ->orWhere('last_name', 'like', "%{$search}%");
+                        });
+                    })
+                    ->sortable(query: function ($query, string $direction): void {
+                        $query->orderBy('first_name', $direction)->orderBy('father_name', $direction)->orderBy('last_name', $direction);
+                    }),
 
                 TextColumn::make('phone')
                     ->label('Phone')
