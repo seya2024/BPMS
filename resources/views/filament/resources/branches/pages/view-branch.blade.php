@@ -262,12 +262,12 @@
 
             <div x-show="achievementTab==='employee'" x-cloak style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                    <th style="{{ $th }}">Employee / KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Percentage</th>
+                    <th style="{{ $th }}">Employee / KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Percentage</th><th style="{{ $th }}">Status</th>
                 </tr></thead><tbody>
                 @forelse($this->getEmployeeAchievements() as $group)
                     @php $aKey = 'emp_' . md5(($group->employee?->id ?? 'x') . '_' . ($group->employee?->name ?? 'u')); @endphp
                     <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;" @click="openAchievementGroups['{{ $aKey }}'] = !openAchievementGroups['{{ $aKey }}']">
-                        <td colspan="4" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
+                        <td colspan="5" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                                 <span>{{ $group->employee?->name ?? 'Unknown Employee' }}</span>
                                 <span style="display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
@@ -279,15 +279,25 @@
                         </td>
                     </tr>
                     @foreach($group->kpis as $row)
+                        @php
+                            $pct = $row->percentage;
+                            $badge = ['label' => 'N/A', 'bg' => '#f1f5f9', 'color' => '#475569', 'border' => '#e2e8f0'];
+                            if ($pct !== null) {
+                                if ($pct >= 100) $badge = ['label' => 'Success', 'bg' => '#ecfdf5', 'color' => '#166534', 'border' => '#bbf7d0'];
+                                elseif ($pct >= 70) $badge = ['label' => 'Normal', 'bg' => '#eff6ff', 'color' => '#1d4ed8', 'border' => '#bfdbfe'];
+                                else $badge = ['label' => 'Warning', 'bg' => '#fffbeb', 'color' => '#b45309', 'border' => '#fde68a'];
+                            }
+                        @endphp
                         <tr x-show="openAchievementGroups['{{ $aKey }}']" style="border-top:1px solid #eef2f7;">
                             <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row->kpi_name ?? '-' }}</td>
                             <td style="{{ $td }}">{{ number_format((float) $row->target, 2) }}</td>
                             <td style="{{ $td }}">{{ number_format((float) $row->actual, 2) }}</td>
                             <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->percentage !== null ? number_format((float)$row->percentage, 1).'%' : '-' }}</td>
+                            <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:{{ $badge['bg'] }};color:{{ $badge['color'] }};border:1px solid {{ $badge['border'] }};font-size:11px;font-weight:700;">{{ $badge['label'] }}</span></td>
                         </tr>
                     @endforeach
                 @empty
-                    <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No employee achievement data found.</td></tr>
+                    <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No employee achievement data found.</td></tr>
                 @endforelse
                 </tbody></table>
             </div>
