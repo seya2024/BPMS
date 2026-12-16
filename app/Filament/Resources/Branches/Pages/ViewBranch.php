@@ -669,32 +669,8 @@ class ViewBranch extends ViewRecord
 
     protected function countWorkingDays(\Carbon\Carbon $start, \Carbon\Carbon $end): int
     {
-        $days = 0;
-        $cursor = $start->copy();
-        $holidayDates = [];
-        try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('holidays')) {
-                $holidayDates = \Illuminate\Support\Facades\DB::table('holidays')
-                    ->whereDate('date', '>=', $start->toDateString())
-                    ->whereDate('date', '<=', $end->toDateString())
-                    ->pluck('date')
-                    ->map(fn ($d) => \Carbon\Carbon::parse($d)->toDateString())
-                    ->all();
-            }
-        } catch (\Throwable $e) {
-            $holidayDates = [];
-        }
-
-        while ($cursor->lte($end)) {
-            $isSunday = $cursor->dayOfWeek === \Carbon\Carbon::SUNDAY;
-            $isHoliday = in_array($cursor->toDateString(), $holidayDates, true);
-            if (! $isSunday && ! $isHoliday) {
-                $days++;
-            }
-            $cursor->addDay();
-        }
-
-        return $days;
+        return app(\App\Services\KpiTargetDistributionService::class)
+            ->countWorkingDays($start, $end, $this->record->id);
     }
 
     protected function sumActual($kpiId, $start, $end): float

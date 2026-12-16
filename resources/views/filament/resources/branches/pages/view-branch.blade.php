@@ -123,6 +123,10 @@
                     $cfy = \App\Models\FinancialYear::where('status','OPEN')->first();
                     $usedWeight = $cfy ? (float) \App\Models\KpiAllocation::where('branch_id',$this->record->id)->where('period_type','yearly')->whereDate('period_start',$cfy->start_date)->whereDate('period_end',$cfy->end_date)->sum('weight_percent') : 0;
                     $remainingWeight = max(100 - $usedWeight, 0);
+                    $svc = app(\App\Services\KpiTargetDistributionService::class);
+                    $fyStart = $cfy ? \Carbon\Carbon::parse($cfy->start_date) : null;
+                    $fyEnd = $cfy ? \Carbon\Carbon::parse($cfy->end_date) : null;
+                    $totalWorkingDays = ($fyStart && $fyEnd) ? $svc->countWorkingDays($fyStart, $fyEnd, $this->record->id) : 0;
                 @endphp
                 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
                     <div style="font-size:12px;color:#64748b;">Current FY: <span style="font-weight:700;color:#0f172a;">{{ $cfy?->name ?? '-' }}</span></div>
@@ -130,6 +134,9 @@
                         <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;border:1px solid #bfdbfe;">Assigned: {{ number_format($usedWeight,2) }}%</span>
                         <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#f0fdf4;color:#166534;font-size:12px;font-weight:700;border:1px solid #bbf7d0;">Remaining: {{ number_format($remainingWeight,2) }}%</span>
                     </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#fff7ed;color:#9a3412;font-size:12px;font-weight:700;border:1px solid #fed7aa;">Total Working Days (FY): {{ $totalWorkingDays }}</span>
                 </div>
                 <div style="display:inline-flex;gap:8px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:12px;padding:6px;">
                     @foreach($periodTabs as $pKey => $pLabel)
@@ -142,6 +149,15 @@
                 </div>
             </div>
 
+            <div style="padding:10px 20px;border-bottom:0.5px solid #eef2f7;background:#fff;">
+                <div style="font-size:12px;color:#64748b;">
+                    <span x-show="kpiTab==='yearly'">Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong></span>
+                    <span x-show="kpiTab==='quarterly'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across quarters)</span>
+                    <span x-show="kpiTab==='monthly'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across months)</span>
+                    <span x-show="kpiTab==='weekly'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (distributed across weeks)</span>
+                    <span x-show="kpiTab==='daily'" x-cloak>Total Working Days (Yearly): <strong style=\"color:#0f172a;\">{{ $totalWorkingDays }}</strong> (daily targets use working days only)</span>
+                </div>
+            </div>
             <div style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;">
                     <thead style="background:#fff;"><tr>
