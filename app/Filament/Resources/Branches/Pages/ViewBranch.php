@@ -1177,10 +1177,70 @@ class ViewBranch extends ViewRecord
         return \App\Models\DailyPerformanceReport::query()
             ->where('branch_id', $this->record->id)
             ->whereIn('status', ['pending_supervisor', 'pending_district', 'pending_hq'])
-            ->with(['employee', 'supervisor'])
+            ->with(['employee', 'supervisor', 'items.kpi'])
             ->latest('business_date')
             ->limit(200)
-            ->get();
+            ->get()
+            ->groupBy('employee_id');
+    }
+
+    public function approvePendingReportAction(): Action
+    {
+        return Action::make('approvePendingReport')
+            ->label('Approve')
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->requiresConfirmation()
+            ->form([
+                TextInput::make('comments')->label('Comments')->maxLength(500),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                $report = \App\Models\DailyPerformanceReport::findOrFail($arguments['id'] ?? null);
+                $user = auth()->user();
+                try {
+                    if ($report->status === 'pending_supervisor') {
+                        \App\Services\PerformanceApprovalService::approveBySupervisor($report, $user, $data['comments'] ?? null);
+                    } elseif ($report->status === 'pending_district') {
+                        \App\Services\PerformanceApprovalService::approveByDistrict($report, $user, $data['comments'] ?? null);
+                    } elseif ($report->status === 'pending_hq') {
+                        \App\Services\PerformanceApprovalService::approveByHq($report, $user, $data['comments'] ?? null);
+                    }
+                    Notification::make()->title('Report approved')->success()->send();
+                } catch (\Illuminate\Validation\ValidationException $e) {
+                    Notification::make()->title('Approval failed')->body(collect($e->errors())->flatten()->first())->danger()->send();
+                }
+                $this->dispatch('$refresh');
+            });
+    }
+
+    public function rejectPendingReportAction(): Action
+    {
+        return Action::make('rejectPendingReport')
+            ->label('Reject')
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->requiresConfirmation()
+            ->form([
+                TextInput::make('comments')->label('Rejection Reason')->required()->maxLength(500),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                $report = \App\Models\DailyPerformanceReport::findOrFail($arguments['id'] ?? null);
+                $user = auth()->user();
+                try {
+                    if ($report->status === 'pending_supervisor') {
+                        \App\Services\PerformanceApprovalService::rejectBySupervisor($report, $user, $data['comments']);
+                    } elseif ($report->status === 'pending_district') {
+                        \App\Services\PerformanceApprovalService::rejectByDistrict($report, $user, $data['comments']);
+                    } else {
+                        Notification::make()->title('HQ rejection not configured')->warning()->send();
+                        return;
+                    }
+                    Notification::make()->title('Report rejected')->success()->send();
+                } catch (\Illuminate\Validation\ValidationException $e) {
+                    Notification::make()->title('Rejection failed')->body(collect($e->errors())->flatten()->first())->danger()->send();
+                }
+                $this->dispatch('$refresh');
+            });
     }
 
     public function getEmployeeAchievements()

@@ -306,36 +306,61 @@
         <div x-show="tab==='pending_approval'" x-cloak style="{{ $panel }}">
             <div style="{{ $head }}">
                 <div style="font-size:17px;font-weight:800;color:#0f172a;">Pending Approvals</div>
-                <div style="font-size:12px;color:#64748b;margin-top:4px;">Daily performance reports waiting for approval</div>
+                <div style="font-size:12px;color:#64748b;margin-top:4px;">Grouped by employee. Review daily actuals, then approve or reject with comment.</div>
             </div>
             <div style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;">
                     <thead style="background:#fff;"><tr>
-                        <th style="{{ $th }}">Business Date</th>
-                        <th style="{{ $th }}">Employee</th>
-                        <th style="{{ $th }}">Supervisor</th>
+                        <th style="{{ $th }}">Date / KPI</th>
+                        <th style="{{ $th }}">Daily Target</th>
+                        <th style="{{ $th }}">Daily Actual</th>
                         <th style="{{ $th }}">Score</th>
                         <th style="{{ $th }}">Status</th>
+                        <th style="{{ $th }}">Actions</th>
                     </tr></thead>
                     <tbody>
-                    @forelse($this->getPendingApprovals() as $report)
-                        @php
-                            $statusLabel = match($report->status) {
-                                'pending_supervisor' => 'Pending Supervisor',
-                                'pending_district' => 'Pending District',
-                                'pending_hq' => 'Pending HQ',
-                                default => $report->status,
-                            };
-                        @endphp
-                        <tr style="border-top:1px solid #eef2f7;">
-                            <td style="{{ $td }}">{{ $report->business_date?->format('Y-m-d') ?? '-' }}</td>
-                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->employee?->name ?? '-' }}</td>
-                            <td style="{{ $td }}">{{ $report->supervisor?->name ?? '-' }}</td>
-                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->overall_score !== null ? number_format((float)$report->overall_score,2).'%' : '-' }}</td>
-                            <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11px;font-weight:700;">{{ $statusLabel }}</span></td>
+                    @forelse($this->getPendingApprovals() as $employeeId => $reports)
+                        @php $first = $reports->first(); @endphp
+                        <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;">
+                            <td colspan="6" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">
+                                {{ $first?->employee?->name ?? 'Unknown Employee' }}
+                                <span style="margin-left:8px;font-size:11px;color:#64748b;font-weight:600;">({{ $reports->count() }} report(s))</span>
+                            </td>
                         </tr>
+                        @foreach($reports as $report)
+                            @php
+                                $statusLabel = match($report->status) {
+                                    'pending_supervisor' => 'Pending Supervisor',
+                                    'pending_district' => 'Pending District',
+                                    'pending_hq' => 'Pending HQ',
+                                    default => $report->status,
+                                };
+                            @endphp
+                            <tr style="border-top:1px solid #eef2f7;background:#fcfcfd;">
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->business_date?->format('Y-m-d') ?? '-' }}</td>
+                                <td style="{{ $td }}" colspan="2"><span style="font-size:12px;color:#64748b;">Submitted report</span></td>
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->overall_score !== null ? number_format((float)$report->overall_score,2).'%' : '-' }}</td>
+                                <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11px;font-weight:700;">{{ $statusLabel }}</span></td>
+                                <td style="{{ $td }}">
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        <button type="button" wire:click="mountAction('approvePendingReport', { id: {{ $report->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #86efac;background:#ecfdf5;color:#166534;font-size:11px;font-weight:700;cursor:pointer;">Approve</button>
+                                        <button type="button" wire:click="mountAction('rejectPendingReport', { id: {{ $report->id }} })" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @foreach($report->items as $item)
+                                <tr style="border-top:1px solid #f1f5f9;">
+                                    <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $item->kpi?->name ?? '-' }}</td>
+                                    <td style="{{ $td }}">{{ number_format((float) $item->target_value, 2) }}</td>
+                                    <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->actual_value, 2) }}</td>
+                                    <td style="{{ $td }}">{{ $item->achievement_percent !== null ? number_format((float)$item->achievement_percent,1).'%' : '-' }}</td>
+                                    <td style="{{ $td }}"></td>
+                                    <td style="{{ $td }}"></td>
+                                </tr>
+                            @endforeach
+                        @endforeach
                     @empty
-                        <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No pending approvals found.</td></tr>
+                        <tr><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No pending approvals found.</td></tr>
                     @endforelse
                     </tbody>
                 </table>
