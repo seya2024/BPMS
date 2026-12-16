@@ -380,7 +380,7 @@
         }
         .bpms-login.mode-classic .bpms-art-waves {
             left: 0; right: 0; bottom: 0;
-            width: 100%; height: 170px;
+            width: 100%; height: 210px;
         }
         .dark .bpms-login.mode-classic .bpms-art-left,
         .dark .bpms-login.mode-classic .bpms-art-right { opacity: .18; }
@@ -518,14 +518,34 @@
             </svg>
 
             {{-- Footer mountains --}}
-            <svg class="bpms-art-waves" aria-hidden="true" viewBox="0 0 1440 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0 180 L0 120 L80 95 L160 130 L260 70 L360 110 L470 45 L590 115 L700 55 L820 120 L940 60 L1060 105 L1160 50 L1260 100 L1360 75 L1440 110 L1440 180 Z" fill="#023E8A" fill-opacity=".12"/>
-                <path d="M0 180 L0 140 L120 118 L220 145 L340 95 L430 135 L560 85 L660 130 L780 90 L900 140 L1020 95 L1120 130 L1220 90 L1320 125 L1440 105 L1440 180 Z" fill="#2563EB" fill-opacity=".13"/>
-                <path d="M0 180 L0 155 L100 145 L210 165 L330 130 L450 160 L580 125 L700 155 L830 130 L950 160 L1080 138 L1200 160 L1320 145 L1440 155 L1440 180 Z" fill="#0077B6" fill-opacity=".10"/>
-                <!-- subtle peaks highlight -->
-                <path d="M470 45 L520 82 L420 82 Z" fill="#FFFFFF" fill-opacity=".10"/>
-                <path d="M700 55 L745 92 L655 92 Z" fill="#FFFFFF" fill-opacity=".10"/>
-                <path d="M1160 50 L1210 90 L1110 90 Z" fill="#FFFFFF" fill-opacity=".10"/>
+            <svg class="bpms-art-waves" aria-hidden="true" viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="bpmsMtn1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#023E8A" stop-opacity=".28"/>
+                        <stop offset="100%" stop-color="#023E8A" stop-opacity=".14"/>
+                    </linearGradient>
+                    <linearGradient id="bpmsMtn2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2563EB" stop-opacity=".26"/>
+                        <stop offset="100%" stop-color="#2563EB" stop-opacity=".12"/>
+                    </linearGradient>
+                    <linearGradient id="bpmsMtn3" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0077B6" stop-opacity=".22"/>
+                        <stop offset="100%" stop-color="#0077B6" stop-opacity=".10"/>
+                    </linearGradient>
+                </defs>
+                <!-- back range -->
+                <path d="M0 220 L0 140 L90 110 L180 145 L300 70 L420 130 L540 55 L660 125 L780 60 L900 130 L1020 75 L1140 135 L1260 65 L1360 120 L1440 95 L1440 220 Z" fill="url(#bpmsMtn1)"/>
+                <!-- mid range -->
+                <path d="M0 220 L0 165 L120 130 L240 165 L360 105 L480 155 L620 95 L740 150 L860 100 L980 155 L1100 110 L1220 150 L1340 115 L1440 145 L1440 220 Z" fill="url(#bpmsMtn2)"/>
+                <!-- front range -->
+                <path d="M0 220 L0 185 L100 165 L220 190 L340 150 L460 185 L600 145 L720 180 L840 150 L960 185 L1080 160 L1200 185 L1320 165 L1440 180 L1440 220 Z" fill="url(#bpmsMtn3)"/>
+                <!-- snow/peak highlights -->
+                <path d="M300 70 L335 100 L265 100 Z" fill="#FFFFFF" fill-opacity=".22"/>
+                <path d="M540 55 L575 88 L505 88 Z" fill="#FFFFFF" fill-opacity=".22"/>
+                <path d="M780 60 L815 95 L745 95 Z" fill="#FFFFFF" fill-opacity=".20"/>
+                <path d="M1260 65 L1295 100 L1225 100 Z" fill="#FFFFFF" fill-opacity=".20"/>
+                <!-- ridge lines -->
+                <path d="M300 70 L420 130 L540 55 L660 125 L780 60 L900 130 L1020 75 L1140 135 L1260 65" stroke="#023E8A" stroke-opacity=".18" stroke-width="1.2" fill="none"/>
             </svg>
             <div class="bpms-mode-switch" aria-label="Login view mode">
                 <button type="button" class="bpms-mode-btn" :class="{ 'is-active': mode === 'modern' }" @click="mode='modern'">Modern</button>
