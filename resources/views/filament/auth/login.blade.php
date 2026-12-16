@@ -338,7 +338,20 @@
         .bpms-login.mode-classic .bpms-card-badge { display: none; }
         .bpms-login.mode-classic .bpms-card h2,
         .bpms-login.mode-classic .bpms-card > p { text-align: center; }
-        .bpms-login.mode-classic .bpms-card h2 { font-size: 1.75rem; color: #0f172a; }
+        .bpms-login.mode-classic .bpms-card h2 {
+            font-size: 1.75rem; color: #0f172a;
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+            width: 100%;
+        }
+        .bpms-login.mode-classic .bpms-card h2::before,
+        .bpms-login.mode-classic .bpms-card h2::after {
+            content: '';
+            flex: 1 1 0;
+            height: 1px;
+            background: #bfdbfe;
+            min-width: 24px;
+            max-width: 120px;
+        }
         .bpms-login.mode-classic .bpms-card > p { color: #64748b; }
         .bpms-login.mode-classic .bpms-submit { background: #2563EB; border-radius: 12px; min-height: 48px; box-shadow: 0 10px 20px rgba(37,99,235,.22); }
         .bpms-login.mode-classic .bpms-submit:hover { background: #1d4ed8; }
