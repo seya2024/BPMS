@@ -119,6 +119,7 @@
             justify-content: center;
             padding: 88px 28px 40px;
             min-width: 0;
+            overflow-x: hidden;
             background:
                 radial-gradient(800px 400px at 50% 0%, rgba(59,130,246,.10), transparent 65%),
                 linear-gradient(180deg,#f8fbff 0%,#edf3fa 100%);
@@ -286,11 +287,15 @@
             mask-image: radial-gradient(ellipse at center, black 35%, transparent 100%);
         }
         .bpms-login.mode-classic .bpms-card {
-            max-width: 460px;
-            border-radius: 24px;
-            border: 1px solid #dbe7f5;
-            box-shadow: 0 24px 60px rgba(37,99,235,.12), 0 8px 24px rgba(15,23,42,.06);
-            padding: 36px 32px 28px;
+            width: min(100%, 540px);
+            max-width: 540px;
+            border-radius: 20px;
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 20px 50px rgba(2,62,138,.10), 0 8px 20px rgba(15,23,42,.05);
+            padding: 36px 34px 28px;
+            background: #FFFFFF;
+            position: relative;
+            z-index: 5;
         }
         .bpms-login.mode-classic .bpms-card::before { display: none; }
         .bpms-classic-brand { display: none; }
@@ -302,24 +307,33 @@
             margin-bottom: 22px;
         }
         .bpms-classic-brand img {
-            height: 72px; width: auto; display: block;
-            border-radius: 18px; background: #fff; padding: 8px;
-            border: 1px solid #e5edf7;
-            box-shadow: 0 10px 24px rgba(37,99,235,.10);
+            height: 78px; width: auto; display: block;
+            border-radius: 16px; background: #fff; padding: 6px 10px;
+            border: 1px solid #e6eef8;
+            box-shadow: 0 8px 20px rgba(2,62,138,.08);
+        }
+        .bpms-app-id { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; }
+        .bpms-app-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 12px;
+            background: linear-gradient(180deg,#eff6ff,#dbeafe);
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 4px 10px rgba(37,99,235,.10);
         }
         .bpms-classic-brand .app-name {
-            margin-top: 14px;
-            font-size: 1.1rem;
+            font-size: 1.35rem;
             font-weight: 800;
-            letter-spacing: .14em;
+            letter-spacing: .16em;
             color: #023E8A;
             text-transform: uppercase;
+            line-height: 1;
         }
         .bpms-classic-brand .app-sub {
-            margin-top: 4px;
-            font-size: .9rem;
-            color: #64748b;
-            font-weight: 500;
+            margin-top: 8px;
+            font-size: .92rem;
+            color: #475569;
+            font-weight: 600;
+            line-height: 1.4;
         }
         .bpms-login.mode-classic .bpms-card-badge { display: none; }
         .bpms-login.mode-classic .bpms-card h2,
@@ -332,19 +346,31 @@
         .bpms-login.mode-classic .bpms-footer { margin-top: 18px; color: #64748b; font-size: .76rem; line-height: 1.7; }
         .bpms-login.mode-classic .bpms-footer .slogan { display: block; margin-top: 6px; color: #2563EB; font-weight: 700; letter-spacing: .01em; }
         .bpms-footer .slogan { display: none; }
-        .bpms-login.mode-classic .bpms-classic-art {
-            display: block !important;
-            position: absolute;
-            width: min(720px, 90vw);
+        .bpms-art-left, .bpms-art-right, .bpms-art-waves { display: none; pointer-events: none; }
+        .bpms-login.mode-classic .bpms-art-left,
+        .bpms-login.mode-classic .bpms-art-right,
+        .bpms-login.mode-classic .bpms-art-waves { display: block; position: absolute; }
+        .bpms-login.mode-classic .bpms-art-left {
+            width: min(420px, 32vw);
             height: auto;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: .55;
-            pointer-events: none;
-            filter: saturate(.9);
+            left: max(-20px, 2vw);
+            bottom: 40px;
+            opacity: .9;
         }
-        .dark .bpms-login.mode-classic .bpms-classic-art { opacity: .18; }
+        .bpms-login.mode-classic .bpms-art-right {
+            width: min(420px, 32vw);
+            height: auto;
+            right: max(-20px, 2vw);
+            bottom: 40px;
+            opacity: .9;
+        }
+        .bpms-login.mode-classic .bpms-art-waves {
+            left: 0; right: 0; bottom: 0;
+            width: 100%; height: 140px;
+        }
+        .dark .bpms-login.mode-classic .bpms-art-left,
+        .dark .bpms-login.mode-classic .bpms-art-right { opacity: .18; }
+        .dark .bpms-login.mode-classic .bpms-art-waves { opacity: .35; }
         .dark .bpms-login.mode-classic .bpms-panel { background: radial-gradient(800px 400px at 50% 0%, rgba(59,130,246,.12), transparent 65%), linear-gradient(180deg,#0f172a 0%, #111827 100%); }
         .dark .bpms-login.mode-classic .bpms-classic-decor { background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px); }
         .dark .bpms-login.mode-classic .bpms-classic-brand .app-name { color: #bfdbfe; }
@@ -377,7 +403,7 @@
         }
     </style>
 
-    <div class="bpms-login" x-data="{ mode: localStorage.getItem('bpms_login_mode') || 'modern' }" x-init="$watch('mode', v => localStorage.setItem('bpms_login_mode', v))" :class="'mode-' + mode">
+    <div class="bpms-login" x-data="{ mode: localStorage.getItem('bpms_login_mode') || 'classic' }" x-init="$watch('mode', v => localStorage.setItem('bpms_login_mode', v))" :class="'mode-' + mode">
         <section class="bpms-hero" aria-label="BPMS overview">
             <div class="bpms-glow bpms-glow-a"></div>
             <div class="bpms-glow bpms-glow-b"></div>
@@ -435,15 +461,52 @@
 
         <section class="bpms-panel" aria-label="Sign in">
             <div class="bpms-classic-decor" aria-hidden="true"></div>
-            <svg class="bpms-classic-art" aria-hidden="true" viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none;">
-                <g opacity=".55">
-                    <path d="M40 290 L140 220 L230 250 L330 150 L430 180 L560 90" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="140" cy="220" r="4" fill="#60A5FA"/><circle cx="230" cy="250" r="4" fill="#60A5FA"/>
-                    <circle cx="330" cy="150" r="4" fill="#60A5FA"/><circle cx="430" cy="180" r="4" fill="#60A5FA"/><circle cx="560" cy="90" r="4" fill="#2563EB"/>
-                    <rect x="70" y="250" width="26" height="50" rx="6" fill="#BFDBFE"/><rect x="160" y="225" width="26" height="75" rx="6" fill="#93C5FD"/>
-                    <rect x="250" y="200" width="26" height="100" rx="6" fill="#BFDBFE"/><rect x="340" y="170" width="26" height="130" rx="6" fill="#93C5FD"/>
-                    <rect x="430" y="140" width="26" height="160" rx="6" fill="#60A5FA"/><rect x="520" y="110" width="26" height="190" rx="6" fill="#2563EB" fill-opacity=".55"/>
+
+            {{-- Left: subtle banking building --}}
+            <svg class="bpms-art-left" aria-hidden="true" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g opacity=".45">
+                    <path d="M40 350h340" stroke="#93C5FD" stroke-width="1.5"/>
+                    <rect x="85" y="150" width="250" height="200" rx="6" fill="#DBEAFE" fill-opacity=".45" stroke="#93C5FD" stroke-width="1.5"/>
+                    <rect x="185" y="255" width="50" height="95" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+                    <path d="M70 150 L210 70 L350 150" stroke="#60A5FA" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M100 150h220" stroke="#60A5FA" stroke-width="2"/>
+                    <rect x="110" y="180" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="160" y="180" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="226" y="180" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="276" y="180" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="110" y="235" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="160" y="235" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="226" y="235" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <rect x="276" y="235" width="34" height="34" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+                    <circle cx="210" cy="120" r="16" fill="#BFDBFE" stroke="#60A5FA" stroke-width="1.5"/>
+                    <path d="M210 112v10l6 4" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M30 350c40-30 80-30 120 0s80 30 120 0 80-30 120 0" stroke="#BFDBFE" stroke-width="1.5"/>
                 </g>
+            </svg>
+
+            {{-- Right: ascending performance bars + growth arrow --}}
+            <svg class="bpms-art-right" aria-hidden="true" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g opacity=".5">
+                    <path d="M40 340h340" stroke="#93C5FD" stroke-width="1.5"/>
+                    <rect x="70" y="260" width="38" height="80" rx="8" fill="#BFDBFE"/>
+                    <rect x="130" y="220" width="38" height="120" rx="8" fill="#93C5FD"/>
+                    <rect x="190" y="175" width="38" height="165" rx="8" fill="#60A5FA"/>
+                    <rect x="250" y="130" width="38" height="210" rx="8" fill="#3B82F6"/>
+                    <rect x="310" y="85" width="38" height="255" rx="8" fill="#2563EB" fill-opacity=".75"/>
+                    <path d="M75 240 L149 195 L209 150 L269 110 L340 60" stroke="#023E8A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M320 58h24v24" stroke="#023E8A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="149" cy="195" r="5" fill="#2563EB"/><circle cx="209" cy="150" r="5" fill="#2563EB"/>
+                    <circle cx="269" cy="110" r="5" fill="#2563EB"/><circle cx="340" cy="60" r="6" fill="#023E8A"/>
+                    <path d="M60 360c50-20 90-20 140 0s90 20 150 0" stroke="#BFDBFE" stroke-width="1.5"/>
+                    <circle cx="360" cy="300" r="28" stroke="#93C5FD" stroke-width="1.5"/>
+                    <circle cx="360" cy="300" r="4" fill="#93C5FD"/>
+                </g>
+            </svg>
+
+            {{-- Footer waves --}}
+            <svg class="bpms-art-waves" aria-hidden="true" viewBox="0 0 1440 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,90 C180,140 320,20 520,70 C720,120 860,130 1040,70 C1220,10 1340,40 1440,70 L1440,140 L0,140 Z" fill="#023E8A" fill-opacity=".10"/>
+                <path d="M0,110 C200,150 360,60 560,95 C760,130 920,120 1100,85 C1260,55 1360,75 1440,95 L1440,140 L0,140 Z" fill="#2563EB" fill-opacity=".10"/>
             </svg>
             <div class="bpms-mode-switch" aria-label="Login view mode">
                 <button type="button" class="bpms-mode-btn" :class="{ 'is-active': mode === 'modern' }" @click="mode='modern'">Modern</button>
@@ -453,9 +516,18 @@
             <div class="bpms-card">
                 <div class="bpms-classic-brand">
                     @if($brandLogo)
-                        <img src="{{ $brandLogo }}" alt="BPM logo">
+                        <img src="{{ $brandLogo }}" alt="Dashen Bank logo">
                     @endif
-                    <div class="app-sub">Branch Performance Management</div>
+                    <div class="bpms-app-id">
+                        <span class="bpms-app-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" width="22" height="22" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 19h16M7 16V9m5 7V5m5 11v-7" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M7 9l5-4 5 4" stroke="#023E8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="app-name">BPMS</span>
+                    </div>
+                    <div class="app-sub">Branch Performance Management System</div>
                 </div>
 
                 <div class="bpms-card-badge">
@@ -491,8 +563,8 @@
                 </div>
 
                 <div class="bpms-footer">
-                    <span x-show="mode !== 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
-                    <span x-show="mode === 'classic'">&copy; {{ date('Y') }} {{ $brandName }}. All rights reserved.</span>
+                    <span>&copy; {{ date('Y') }} BPMS. All rights reserved.</span>
+                    <span class="slogan" style="display:block; margin-top:6px; color:#2563EB; font-weight:700; letter-spacing:.01em;">Drive Performance. Achieve More.</span>
                 </div>
             </div>
         </section>
