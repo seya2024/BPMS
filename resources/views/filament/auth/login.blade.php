@@ -380,7 +380,7 @@
         }
         .bpms-login.mode-classic .bpms-art-waves {
             left: 0; right: 0; bottom: 0;
-            width: 100%; height: 140px;
+            width: 100%; height: 170px;
         }
         .dark .bpms-login.mode-classic .bpms-art-left,
         .dark .bpms-login.mode-classic .bpms-art-right { opacity: .18; }
@@ -517,10 +517,15 @@
                 </g>
             </svg>
 
-            {{-- Footer waves --}}
-            <svg class="bpms-art-waves" aria-hidden="true" viewBox="0 0 1440 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0,90 C180,140 320,20 520,70 C720,120 860,130 1040,70 C1220,10 1340,40 1440,70 L1440,140 L0,140 Z" fill="#023E8A" fill-opacity=".10"/>
-                <path d="M0,110 C200,150 360,60 560,95 C760,130 920,120 1100,85 C1260,55 1360,75 1440,95 L1440,140 L0,140 Z" fill="#2563EB" fill-opacity=".10"/>
+            {{-- Footer mountains --}}
+            <svg class="bpms-art-waves" aria-hidden="true" viewBox="0 0 1440 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 180 L0 120 L80 95 L160 130 L260 70 L360 110 L470 45 L590 115 L700 55 L820 120 L940 60 L1060 105 L1160 50 L1260 100 L1360 75 L1440 110 L1440 180 Z" fill="#023E8A" fill-opacity=".12"/>
+                <path d="M0 180 L0 140 L120 118 L220 145 L340 95 L430 135 L560 85 L660 130 L780 90 L900 140 L1020 95 L1120 130 L1220 90 L1320 125 L1440 105 L1440 180 Z" fill="#2563EB" fill-opacity=".13"/>
+                <path d="M0 180 L0 155 L100 145 L210 165 L330 130 L450 160 L580 125 L700 155 L830 130 L950 160 L1080 138 L1200 160 L1320 145 L1440 155 L1440 180 Z" fill="#0077B6" fill-opacity=".10"/>
+                <!-- subtle peaks highlight -->
+                <path d="M470 45 L520 82 L420 82 Z" fill="#FFFFFF" fill-opacity=".10"/>
+                <path d="M700 55 L745 92 L655 92 Z" fill="#FFFFFF" fill-opacity=".10"/>
+                <path d="M1160 50 L1210 90 L1110 90 Z" fill="#FFFFFF" fill-opacity=".10"/>
             </svg>
             <div class="bpms-mode-switch" aria-label="Login view mode">
                 <button type="button" class="bpms-mode-btn" :class="{ 'is-active': mode === 'modern' }" @click="mode='modern'">Modern</button>
