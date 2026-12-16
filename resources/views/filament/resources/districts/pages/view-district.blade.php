@@ -1,8 +1,12 @@
 <x-filament-panels::page>
     <div class="space-y-6" x-data="{ viewMode: @js($this->viewMode) }">
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">Grid View</button>
-            <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">List View</button>
+            <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;box-shadow:0 4px 10px rgba(37,99,235,.2);' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:all .15s ease;">
+                <x-filament::icon icon="heroicon-o-squares-2x2" class="h-4 w-4" /> Grid View
+            </button>
+            <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;box-shadow:0 4px 10px rgba(37,99,235,.2);' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:all .15s ease;">
+                <x-filament::icon icon="heroicon-o-list-bullet" class="h-4 w-4" /> List View
+            </button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
             <div>
