@@ -25,6 +25,130 @@ class ViewBranch extends ViewRecord
 
     public string $activeTab = 'employees';
 
+    public ?string $businessDate = null;
+
+    public array $dailyActualInputs = [];
+
+    public function mount($record): void
+    {
+        parent::mount($record);
+        $this->businessDate = now()->toDateString();
+        $this->loadDailyActualInputs();
+    }
+
+    public function updatedBusinessDate(): void
+    {
+        $this->loadDailyActualInputs();
+    }
+
+    public function loadDailyActualInputs(): void
+    {
+        $this->dailyActualInputs = [];
+        $date = $this->businessDate ?: now()->toDateString();
+        $employees = User::query()->where('branch_id', $this->record->id)->orderBy('name')->get();
+        $svc = app(\App\Services\KpiTargetDistributionService::class);
+        $fy = \App\Models\FinancialYear::where('status','OPEN')->first();
+        $wd = ($fy) ? max($svc->countWorkingDays(\Carbon\Carbon::parse($fy->start_date), \Carbon\Carbon::parse($fy->end_date), $this->record->id),1) : 1;
+
+        foreach ($employees as $emp) {
+            $assignments = \App\Models\EmployeeKpiAssignment::query()
+                ->where('employee_id', $emp->id)
+                ->where('branch_id', $this->record->id)
+                ->with('kpi')
+                ->get();
+
+            foreach ($assignments as $a) {
+                $existing = \App\Models\DailyPerformanceItem::query()
+                    ->where('kpi_id', $a->kpi_id)
+                    ->whereHas('report', fn($q) => $q->where('employee_id', $emp->id)->whereDate('business_date', $date))
+                    ->value('actual_value');
+
+                $key = $emp->id . '_' . $a->kpi_id;
+                $this->dailyActualInputs[$key] = $existing !== null ? (float)$existing : null;
+            }
+        }
+    }
+
+    public function getDailyActualFormRows(): array
+    {
+        $date = $this->businessDate ?: now()->toDateString();
+        $svc = app(\App\Services\KpiTargetDistributionService::class);
+        $fy = \App\Models\FinancialYear::where('status','OPEN')->first();
+        $wd = ($fy) ? max($svc->countWorkingDays(\Carbon\Carbon::parse($fy->start_date), \Carbon\Carbon::parse($fy->end_date), $this->record->id),1) : 1;
+        $employees = User::query()->where('branch_id', $this->record->id)->orderBy('name')->get();
+        $groups = [];
+
+        foreach ($employees as $emp) {
+            $assignments = \App\Models\EmployeeKpiAssignment::query()
+                ->where('employee_id', $emp->id)
+                ->where('branch_id', $this->record->id)
+                ->with('kpi')
+                ->get();
+            if ($assignments->isEmpty()) continue;
+
+            $rows = [];
+            foreach ($assignments as $a) {
+                $key = $emp->id . '_' . $a->kpi_id;
+                $rows[] = [
+                    'key' => $key,
+                    'employee_id' => $emp->id,
+                    'kpi_id' => $a->kpi_id,
+                    'kpi_name' => $a->kpi?->name ?? '-',
+                    'daily_target' => round(((float)$a->target_value) / $wd, 4),
+                    'assignment_id' => $a->id,
+                ];
+            }
+            $groups[] = [
+                'employee_id' => $emp->id,
+                'employee_name' => $emp->name,
+                'rows' => $rows,
+            ];
+        }
+
+        return $groups;
+    }
+
+    public function saveDailyActuals(): void
+    {
+        $date = $this->businessDate ?: now()->toDateString();
+        $groups = $this->getDailyActualFormRows();
+        $saved = 0;
+
+        foreach ($groups as $group) {
+            $employee = User::query()->where('branch_id', $this->record->id)->find($group['employee_id']);
+            if (!$employee) continue;
+
+            $items = [];
+            foreach ($group['rows'] as $row) {
+                $key = $row['key'];
+                $val = $this->dailyActualInputs[$key] ?? null;
+                if ($val === null || $val === '') continue;
+                $items[] = [
+                    'employee_kpi_assignment_id' => $row['assignment_id'],
+                    'target_value' => (float) $row['daily_target'],
+                    'actual_value' => (float) $val,
+                ];
+                $saved++;
+            }
+
+            if (empty($items)) continue;
+
+            try {
+                \App\Services\DailyPerformanceSubmissionService::submit($employee, $date, $items);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                Notification::make()
+                    ->title('Could not submit for ' . ($employee->name ?? 'employee'))
+                    ->body(collect($e->errors())->flatten()->first())
+                    ->danger()
+                    ->send();
+                return;
+            }
+        }
+
+        Notification::make()->title('Daily actuals submitted for approval (' . $saved . ' entries)')->success()->send();
+        $this->loadDailyActualInputs();
+    }
+
     public function getTitle(): string
     {
         return $this->record->name . ' Profile';

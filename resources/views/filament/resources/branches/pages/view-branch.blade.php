@@ -303,34 +303,41 @@
             <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                 <div>
                     <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
-                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Daily actual performance entries for this branch (select Business Day, Employee, then enter actuals per KPI)</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Select business day, then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
                 </div>
-                <button type="button" wire:click="mountAction('recordDailyActual')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
-                    <x-filament::icon icon="heroicon-o-plus" class="h-4 w-4" /> Record Daily Actual
-                </button>
+                <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Business Day</label>
+                        <input type="date" wire:model.live="businessDate" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
+                    </div>
+                    <button type="button" wire:click="saveDailyActuals" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                        <x-filament::icon icon="heroicon-o-paper-airplane" class="h-4 w-4" /> Submit for Approval
+                    </button>
+                </div>
             </div>
             <div style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;">
                     <thead style="background:#fff;"><tr>
-                        <th style="{{ $th }}">Date</th>
-                        <th style="{{ $th }}">Employee</th>
-                        <th style="{{ $th }}">KPI</th>
-                        <th style="{{ $th }}">Target</th>
-                        <th style="{{ $th }}">Actual</th>
-                        <th style="{{ $th }}">Achievement %</th>
+                        <th style="{{ $th }}">Employee / KPI</th>
+                        <th style="{{ $th }}">Daily Target</th>
+                        <th style="{{ $th }}">Daily Actual</th>
                     </tr></thead>
                     <tbody>
-                    @forelse($this->getDailyActuals() as $item)
-                        <tr style="border-top:1px solid #eef2f7;">
-                            <td style="{{ $td }}">{{ $item->report?->business_date?->format('Y-m-d') ?? '-' }}</td>
-                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->report?->employee?->name ?? '-' }}</td>
-                            <td style="{{ $td }}">{{ $item->kpi?->name ?? '-' }}</td>
-                            <td style="{{ $td }}">{{ number_format((float) $item->target_value, 2) }}</td>
-                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->actual_value, 2) }}</td>
-                            <td style="{{ $td }}">{{ $item->achievement_percent !== null ? number_format((float)$item->achievement_percent, 1).'%' : '-' }}</td>
+                    @forelse($this->getDailyActualFormRows() as $group)
+                        <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;">
+                            <td colspan="3" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">{{ $group['employee_name'] }}</td>
                         </tr>
+                        @foreach($group['rows'] as $row)
+                            <tr style="border-top:1px solid #eef2f7;">
+                                <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row['kpi_name'] }}</td>
+                                <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float)$row['daily_target'], 4) }}</td>
+                                <td style="{{ $td }}">
+                                    <input type="number" step="any" wire:model.defer="dailyActualInputs.{{ $row['key'] }}" placeholder="Enter actual" style="width:160px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff;" />
+                                </td>
+                            </tr>
+                        @endforeach
                     @empty
-                        <tr><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No daily actual records found.</td></tr>
+                        <tr><td colspan="3" style="padding:30px;text-align:center;color:#64748b;">No employee KPI assignments found for this branch.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

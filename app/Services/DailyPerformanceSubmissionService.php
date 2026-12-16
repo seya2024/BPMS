@@ -41,9 +41,9 @@ class DailyPerformanceSubmissionService
                 ->lockForUpdate()
                 ->first();
 
-            if ($report && in_array($report->status, ['pending_supervisor', 'pending_district', 'pending_hq', 'final_approved'], true)) {
+            if ($report && $report->status === 'final_approved') {
                 throw ValidationException::withMessages([
-                    'business_date' => 'This daily performance report has already been submitted/approved.',
+                    'business_date' => 'This daily performance report is already approved and cannot be edited.',
                 ]);
             }
 
