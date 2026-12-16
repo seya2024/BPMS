@@ -12,20 +12,22 @@
                         @if($this->record->parentBranch) • Main Branch: {{ $this->record->parentBranch->name }} @endif
                     </div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:12px;min-width:min(100%,420px);">
-                    @foreach([['label'=>'Employees','value'=>\App\Models\User::where('branch_id',$this->record->id)->count()],['label'=>'KPI Assignments','value'=>\App\Models\EmployeeKpiAssignment::where('branch_id',$this->record->id)->count()],['label'=>'Reports','value'=>\App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->count()]] as $stat)
-                        <div style="background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;backdrop-filter:blur(6px);">
-                            <div style="font-size:12px;color:rgba(255,255,255,.75);">{{ $stat['label'] }}</div>
-                            <div style="margin-top:8px;font-size:28px;font-weight:800;">{{ $stat['value'] }}</div>
-                        </div>
-                    @endforeach
+                <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px;min-width:min(100%,460px);">
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                        @foreach([['label'=>'Employees','value'=>\App\Models\User::where('branch_id',$this->record->id)->count()],['label'=>'KPI Assignments','value'=>\App\Models\EmployeeKpiAssignment::where('branch_id',$this->record->id)->count()],['label'=>'Reports','value'=>\App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->count()]] as $stat)
+                            <div style="flex:1 1 120px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;backdrop-filter:blur(6px);">
+                                <div style="font-size:12px;color:rgba(255,255,255,.75);">{{ $stat['label'] }}</div>
+                                <div style="margin-top:8px;font-size:28px;font-weight:800;">{{ $stat['value'] }}</div>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="display:inline-flex;gap:6px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:14px;padding:6px;">
             @foreach(['employees' => ['Employees','heroicon-o-users'], 'kpis' => ['KPI Targets','heroicon-o-flag'], 'achievements' => ['Achievements','heroicon-o-chart-bar'], 'subbranches' => ['Sub-Branches','heroicon-o-building-storefront']] as $key => $meta)
-                <button type="button" @click="tab='{{ $key }}'" :style="tab==='{{ $key }}' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;box-shadow:0 8px 18px rgba(37,99,235,.22);' : 'background:#fff;color:#334155;border:1px solid #dbe2ea;'" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;">
+                <button type="button" @click="tab='{{ $key }}'" :style="tab==='{{ $key }}' ? 'background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;' : 'background:transparent;color:#64748b;border:1px solid transparent;'" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
                     <x-filament::icon :icon="$meta[1]" class="h-4 w-4" /> {{ $meta[0] }}
                 </button>
             @endforeach
