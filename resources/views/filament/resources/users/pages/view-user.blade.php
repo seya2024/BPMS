@@ -75,6 +75,7 @@
                     <x-filament::tabs.item alpine-active="tab === 'profile'" icon="heroicon-o-user" x-on:click="tab = 'profile'">Profile</x-filament::tabs.item>
                     <x-filament::tabs.item alpine-active="tab === 'assignment'" icon="heroicon-o-briefcase" x-on:click="tab = 'assignment'">Assignment</x-filament::tabs.item>
                     <x-filament::tabs.item alpine-active="tab === 'performance'" icon="heroicon-o-chart-bar" x-on:click="tab = 'performance'">Performance</x-filament::tabs.item>
+                    <x-filament::tabs.item alpine-active="tab === 'credential'" icon="heroicon-o-key" x-on:click="tab = 'credential'">Credential</x-filament::tabs.item>
                 </x-filament::tabs>
                 <div style="height:18px"></div>
 
@@ -267,6 +268,19 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'credential'" x-cloak>
+                    <div class="ep-section-title">Credential</div>
+                    <div class="ep-section-sub">Login and credential information.</div>
+                    <div class="ep-fields">
+                        <div class="ep-field"><div class="ep-field-k">Domain</div><div class="ep-field-v">{{ $r->domain ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Email Address</div><div class="ep-field-v">{{ $r->email ?: '-' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Password</div><div class="ep-field-v">{{ $r->password ? 'Set' : 'Not Set' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Must Change Password</div><div class="ep-field-v">{{ $r->must_change_password ? 'Yes' : 'No' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">Last Login</div><div class="ep-field-v">{{ $r->last_login_at ? \Illuminate\Support\Carbon::parse($r->last_login_at)->format('M d, Y H:i') : 'Never' }}</div></div>
+                        <div class="ep-field"><div class="ep-field-k">MFA</div><div class="ep-field-v">{{ $r->mfa_enabled ? 'Enabled' : 'Disabled' }}</div></div>
                     </div>
                 </div>
             </section>
