@@ -101,14 +101,40 @@
         </div>
 
         <div x-show="tab==='kpis'" x-cloak style="{{ $panel }}">
-            <div style="{{ $head }}"><div style="font-size:17px;font-weight:800;color:#0f172a;">KPI Targets</div><div style="font-size:12px;color:#64748b;margin-top:4px;">Assigned targets for branch employees</div></div>
+            <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+                <div>
+                    <div style="font-size:17px;font-weight:800;color:#0f172a;">Branch KPI Targets</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Branch-level KPI targets and actual progress (actual is calculated from performance reports)</div>
+                </div>
+                <button type="button" wire:click="mountAction('assignKpis')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                    <x-filament::icon icon="heroicon-o-flag" class="h-4 w-4" /> Assign KPIs
+                </button>
+            </div>
             <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                <th style="{{ $th }}">Employee</th><th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Period</th>
+                <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Progress</th><th style="{{ $th }}">Period</th><th style="{{ $th }}">Status</th>
             </tr></thead><tbody>
             @forelse($this->getKpiTargets() as $item)
-                <tr style="border-top:1px solid #eef2f7;"><td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->employee?->name ?? '-' }}</td><td style="{{ $td }}">{{ $item->kpi?->name ?? '-' }}</td><td style="{{ $td }}font-weight:800;color:#0f172a;">{{ $item->target_value }}</td><td style="{{ $td }}">{{ $item->period_start }} - {{ $item->period_end }}</td></tr>
+                @php
+                    $progress = $item->progress;
+                    $pColor = $progress === null ? '#64748b' : ($progress >= 100 ? '#16a34a' : ($progress >= 70 ? '#d97706' : '#dc2626'));
+                @endphp
+                <tr style="border-top:1px solid #eef2f7;">
+                    <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->kpi_name ?? '-' }}</td>
+                    <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->target_value, 2) }}</td>
+                    <td style="{{ $td }}">{{ number_format((float) $item->actual_value, 2) }}</td>
+                    <td style="{{ $td }}">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:160px;">
+                            <div style="flex:1;height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
+                                <div style="height:100%;width:{{ min(max((float) ($progress ?? 0), 0), 100) }}%;background:{{ $pColor }};border-radius:999px;"></div>
+                            </div>
+                            <span style="font-size:12px;font-weight:800;color:{{ $pColor }};min-width:46px;">{{ $progress !== null ? $progress.'%' : '-' }}</span>
+                        </div>
+                    </td>
+                    <td style="{{ $td }};white-space:nowrap;">{{ optional($item->period_start)->format('Y-m-d') ?? $item->period_start }} - {{ optional($item->period_end)->format('Y-m-d') ?? $item->period_end }}</td>
+                    <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">{{ $item->status ?? '-' }}</span></td>
+                </tr>
             @empty
-                <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No KPI targets found.</td></tr>
+                <tr><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No branch KPI targets found.</td></tr>
             @endforelse
             </tbody></table></div>
         </div>

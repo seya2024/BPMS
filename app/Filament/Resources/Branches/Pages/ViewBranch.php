@@ -10,6 +10,7 @@ use App\Models\User;
 use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
@@ -229,14 +230,148 @@ class ViewBranch extends ViewRecord
             ->get();
     }
 
+    public function assignKpisAction(): Action
+    {
+        return Action::make('assignKpis')
+            ->label('Assign KPIs')
+            ->icon('heroicon-o-flag')
+            ->color('primary')
+            ->modalWidth('3xl')
+            ->form([
+                CheckboxList::make('kpi_ids')
+                    ->label('KPIs')
+                    ->options(fn () => \App\Models\KPI::query()->orderBy('name')->pluck('name', 'id'))
+                    ->searchable()
+                    ->bulkToggleable()
+                    ->columns(2)
+                    ->required()
+                    ->helperText('Select KPIs one by one or use bulk toggle to select all.'),
+                TextInput::make('target_value')
+                    ->label('Target')
+                    ->numeric()
+                    ->minValue(0)
+                    ->required(),
+                Select::make('financial_year_id')
+                    ->label('Current Financial Year (cFY)')
+                    ->options(fn () => \App\Models\FinancialYear::query()->orderByDesc('start_date')->pluck('name', 'id'))
+                    ->default(fn () => \App\Models\FinancialYear::where('status', 'OPEN')->value('id'))
+                    ->required()
+                    ->searchable(),
+                Select::make('period_type')
+                    ->label('Period Type')
+                    ->options([
+                        'daily' => 'Daily',
+                        'weekly' => 'Weekly',
+                        'monthly' => 'Monthly',
+                        'quarterly' => 'Quarterly',
+                        'yearly' => 'Yearly',
+                    ])
+                    ->default('yearly')
+                    ->required(),
+                TextInput::make('weight_percent')
+                    ->label('Weight %')
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(100)
+                    ->default(0),
+            ])
+            ->action(function (array $data): void {
+                $fy = \App\Models\FinancialYear::findOrFail($data['financial_year_id']);
+                $ids = collect($data['kpi_ids'] ?? [])->filter()->unique();
+                $count = 0;
+
+                foreach ($ids as $kpiId) {
+                    $exists = \App\Models\KpiAllocation::query()
+                        ->where('branch_id', $this->record->id)
+                        ->where('kpi_id', $kpiId)
+                        ->whereDate('period_start', $fy->start_date)
+                        ->whereDate('period_end', $fy->end_date)
+                        ->exists();
+
+                    if ($exists) {
+                        continue;
+                    }
+
+                    \App\Models\KpiAllocation::create([
+                        'kpi_id' => $kpiId,
+                        'district_id' => $this->record->district_id,
+                        'branch_id' => $this->record->id,
+                        'working_unit_type' => $this->record->parent_branch_id ? 'Outlet' : 'Branch',
+                        'allocated_by' => auth()->id(),
+                        'level' => 'branch',
+                        'period_type' => $data['period_type'] ?? 'yearly',
+                        'period_start' => $fy->start_date,
+                        'period_end' => $fy->end_date,
+                        'target_value' => $data['target_value'],
+                        'weight_percent' => $data['weight_percent'] ?? 0,
+                        'status' => 'active',
+                    ]);
+                    $count++;
+                }
+
+                Notification::make()->title($count . ' KPI(s) assigned to branch')->success()->send();
+                $this->dispatch('$refresh');
+            });
+    }
+
     public function getKpiTargets()
     {
-        return EmployeeKpiAssignment::query()
+        $allocations = \App\Models\KpiAllocation::query()
             ->where('branch_id', $this->record->id)
-            ->with(['employee', 'kpi'])
-            ->latest()
-            ->limit(100)
+            ->with('kpi')
+            ->orderByDesc('period_start')
+            ->orderBy('kpi_id')
+            ->limit(200)
             ->get();
+
+        if ($allocations->isEmpty()) {
+            // Fallback: aggregate employee assignments by KPI/period when no branch allocation exists.
+            $rows = EmployeeKpiAssignment::query()
+                ->where('branch_id', $this->record->id)
+                ->with('kpi')
+                ->get();
+
+            return $rows->groupBy(fn ($r) => $r->kpi_id . '|' . $r->period_start . '|' . $r->period_end)
+                ->map(function ($group) {
+                    $first = $group->first();
+                    $actual = \App\Models\DailyPerformanceItem::query()
+                        ->where('kpi_id', $first->kpi_id)
+                        ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
+                        ->sum('actual_value');
+                    $target = (float) $group->sum('target_value');
+                    return (object) [
+                        'kpi_name' => $first->kpi?->name ?? '-',
+                        'target_value' => $target,
+                        'actual_value' => (float) $actual,
+                        'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
+                        'period_start' => $first->period_start,
+                        'period_end' => $first->period_end,
+                        'status' => $first->is_active ? 'active' : 'inactive',
+                    ];
+                })->values();
+        }
+
+        return $allocations->map(function ($a) {
+            $actual = \App\Models\DailyPerformanceItem::query()
+                ->where('kpi_id', $a->kpi_id)
+                ->whereHas('report', function ($q) use ($a) {
+                    $q->where('branch_id', $this->record->id);
+                    if ($a->period_start) $q->whereDate('business_date', '>=', $a->period_start);
+                    if ($a->period_end) $q->whereDate('business_date', '<=', $a->period_end);
+                })
+                ->sum('actual_value');
+
+            $target = (float) $a->target_value;
+            return (object) [
+                'kpi_name' => $a->kpi?->name ?? '-',
+                'target_value' => $target,
+                'actual_value' => (float) $actual,
+                'progress' => $target > 0 ? round(((float) $actual / $target) * 100, 1) : null,
+                'period_start' => $a->period_start,
+                'period_end' => $a->period_end,
+                'status' => $a->status ?? '-',
+            ];
+        });
     }
 
     public function getAchievements()
