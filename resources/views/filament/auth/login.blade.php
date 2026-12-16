@@ -347,8 +347,9 @@
         .bpms-login.mode-classic .bpms-card h2::after {
             content: '';
             flex: 1 1 0;
-            height: 1px;
-            background: #bfdbfe;
+            height: 2px;
+            background: #60a5fa;
+            border-radius: 2px;
             min-width: 24px;
             max-width: 120px;
         }
