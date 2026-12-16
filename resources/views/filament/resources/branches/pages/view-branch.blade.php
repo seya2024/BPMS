@@ -405,7 +405,7 @@
                 <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
                     <div>
                         <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
-                        <div style="font-size:12px;color:#64748b;margin-top:4px;">Select business day (today or past 3 days), then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
+                        <div style="font-size:12px;color:#64748b;margin-top:4px;">Select today's business day only, then enter daily actuals per employee KPI. After submit, status is pending until approved (editable before approval).</div>
                     </div>
                     <button type="button" wire:click="saveDailyActuals" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
                         <x-filament::icon icon="heroicon-o-paper-airplane" class="h-4 w-4" /> Submit for Approval
@@ -414,7 +414,7 @@
                 <div style="margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
                     <div style="display:flex;align-items:center;gap:10px;">
                         <label style="font-size:12px;font-weight:800;color:#334155;">Business Day</label>
-                        <input type="date" wire:model.live="businessDate" min="{{ now()->subDays(3)->toDateString() }}" max="{{ now()->toDateString() }}" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
+                        <input type="date" wire:model.live="businessDate" min="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" style="padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;min-width:180px;" />
                     </div>
                     <div style="font-size:12px;color:#64748b;">
                         <span style="font-weight:800;color:#334155;">Immediate Supervisor:</span>

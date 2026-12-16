@@ -133,8 +133,8 @@ class ViewBranch extends ViewRecord
 
         $bd = \Carbon\Carbon::parse($date)->startOfDay();
         $today = now()->startOfDay();
-        if ($bd->gt($today) || $bd->lt($today->copy()->subDays(3))) {
-            Notification::make()->title('Business day not allowed')->body('You can fill only for today and the past 3 days.')->danger()->send();
+        if (! $bd->equalTo($today)) {
+            Notification::make()->title('Business day not allowed')->body('Only today\'s business day is allowed.')->danger()->send();
             return;
         }
 
@@ -1220,6 +1220,10 @@ class ViewBranch extends ViewRecord
             ])
             ->action(function (array $data, array $arguments): void {
                 $report = \App\Models\DailyPerformanceReport::findOrFail($arguments['id'] ?? null);
+                if ($report->business_date?->toDateString() !== now()->toDateString()) {
+                    Notification::make()->title('Approval allowed only for current date')->danger()->send();
+                    return;
+                }
                 $user = auth()->user();
                 try {
                     if ($report->status === 'pending_supervisor') {
@@ -1249,6 +1253,10 @@ class ViewBranch extends ViewRecord
             ])
             ->action(function (array $data, array $arguments): void {
                 $report = \App\Models\DailyPerformanceReport::findOrFail($arguments['id'] ?? null);
+                if ($report->business_date?->toDateString() !== now()->toDateString()) {
+                    Notification::make()->title('Approval/Rejection allowed only for current date')->danger()->send();
+                    return;
+                }
                 $user = auth()->user();
                 try {
                     if ($report->status === 'pending_supervisor') {
