@@ -71,4 +71,9 @@ class Login extends BaseLogin
             'data.email' => 'Incorrect email address or password. Please try again.',
         ]);
     }
+
+    protected function getRedirectUrl(): string
+    {
+        return filament()->getHomeUrl();
+    }
 }
