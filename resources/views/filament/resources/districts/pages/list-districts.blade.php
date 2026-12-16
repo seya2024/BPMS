@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     <div class="space-y-6" x-data="{ viewMode: @js($viewMode), classification: @js($classification) }">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap gap-2">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                 @foreach(['all' => 'All Districts', 'City' => 'City', 'Upcountry' => 'Upcountry'] as $value => $label)
                     <x-filament::button
                         wire:click="setClassification('{{ $value }}')"
@@ -13,7 +13,7 @@
                     </x-filament::button>
                 @endforeach
             </div>
-            <div style="display:flex;gap:8px;align-items:center;margin-left:auto;">
+            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;">
                 <button type="button" @click="viewMode='grid'" :style="viewMode==='grid' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">Grid View</button>
                 <button type="button" @click="viewMode='list'" :style="viewMode==='list' ? 'background:#2563eb;color:#fff;border:1px solid #2563eb;' : 'background:#fff;color:#374151;border:1px solid #d1d5db;'" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;">List View</button>
                 <div style="font-size:13px;color:#6b7280;">{{ $this->getDistrictCards()->count() }} districts</div>
