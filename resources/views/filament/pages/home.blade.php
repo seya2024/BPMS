@@ -21,12 +21,7 @@
 
     <div style="max-width:760px;">
         <div style="background:#ffffff;border:1px solid #dbe7f5;border-radius:20px;padding:28px 28px;box-shadow:0 10px 28px rgba(37,99,235,.10);">
-            <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:12px;font-weight:700;">
-                <x-filament::icon icon="heroicon-m-home" class="h-4 w-4" />
-                Home
-            </div>
-
-            <div style="margin-top:22px;display:grid;gap:14px;">
+            <div style="display:grid;gap:14px;">
                 <div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:#f8fbff;border:1px solid #e6eef8;border-radius:14px;">
                     <div style="min-width:140px;font-size:13px;font-weight:800;color:#023E8A;">Welcome</div>
                     <div style="font-size:14px;font-weight:600;color:#0f172a;">{{ $name }}</div>
