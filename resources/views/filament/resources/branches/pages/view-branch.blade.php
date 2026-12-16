@@ -49,6 +49,7 @@
                 'employees' => ['Employees','heroicon-o-users', \App\Models\User::where('branch_id',$this->record->id)->count()],
                 'kpis' => ['KPI Targets','heroicon-o-flag', \App\Models\EmployeeKpiAssignment::where('branch_id',$this->record->id)->count()],
                 'achievements' => ['Achievements','heroicon-o-chart-bar', \App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->count()],
+                'daily_actual' => ['Daily Actual','heroicon-o-document-chart-bar', \App\Models\DailyPerformanceItem::whereHas('report', fn($q)=>$q->where('branch_id',$this->record->id))->count()],
             ];
             if ($subCount > 0 || ! $this->record->parent_branch_id) {
                 $tabs['subbranches'] = ['Sub-Branches','heroicon-o-building-storefront', $subCount];
@@ -295,6 +296,39 @@
                     <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No employee achievement data found.</td></tr>
                 @endforelse
                 </tbody></table>
+            </div>
+        </div>
+
+        <div x-show="tab==='daily_actual'" x-cloak style="{{ $panel }}">
+            <div style="{{ $head }}">
+                <div style="font-size:17px;font-weight:800;color:#0f172a;">Daily Actual</div>
+                <div style="font-size:12px;color:#64748b;margin-top:4px;">Daily actual performance entries for this branch</div>
+            </div>
+            <div style="overflow:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                    <thead style="background:#fff;"><tr>
+                        <th style="{{ $th }}">Date</th>
+                        <th style="{{ $th }}">Employee</th>
+                        <th style="{{ $th }}">KPI</th>
+                        <th style="{{ $th }}">Target</th>
+                        <th style="{{ $th }}">Actual</th>
+                        <th style="{{ $th }}">Achievement %</th>
+                    </tr></thead>
+                    <tbody>
+                    @forelse($this->getDailyActuals() as $item)
+                        <tr style="border-top:1px solid #eef2f7;">
+                            <td style="{{ $td }}">{{ $item->report?->business_date?->format('Y-m-d') ?? '-' }}</td>
+                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->report?->employee?->name ?? '-' }}</td>
+                            <td style="{{ $td }}">{{ $item->kpi?->name ?? '-' }}</td>
+                            <td style="{{ $td }}">{{ number_format((float) $item->target_value, 2) }}</td>
+                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->actual_value, 2) }}</td>
+                            <td style="{{ $td }}">{{ $item->achievement_percent !== null ? number_format((float)$item->achievement_percent, 1).'%' : '-' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" style="padding:30px;text-align:center;color:#64748b;">No daily actual records found.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
 

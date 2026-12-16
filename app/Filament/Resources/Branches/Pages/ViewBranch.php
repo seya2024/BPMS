@@ -857,6 +857,16 @@ class ViewBranch extends ViewRecord
         });
     }
 
+    public function getDailyActuals()
+    {
+        return \App\Models\DailyPerformanceItem::query()
+            ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
+            ->with(['kpi', 'report.employee'])
+            ->latest('id')
+            ->limit(200)
+            ->get();
+    }
+
     public function getEmployeeAchievements()
     {
         $items = \App\Models\DailyPerformanceItem::query()
