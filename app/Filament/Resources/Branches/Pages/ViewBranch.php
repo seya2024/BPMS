@@ -197,6 +197,12 @@ class ViewBranch extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('back')
+                ->label('Back')
+                ->icon('heroicon-o-arrow-left')
+                ->color('gray')
+                ->outlined()
+                ->url(BranchResource::getUrl('index')),
             Actions\EditAction::make()
                 ->label('Edit Branch')
                 ->modalWidth('4xl'),
