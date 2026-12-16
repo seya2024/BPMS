@@ -270,12 +270,42 @@ class ViewBranch extends ViewRecord
                     ->numeric()
                     ->minValue(0)
                     ->maxValue(100)
-                    ->default(0),
+                    ->default(0)
+                    ->helperText(function () {
+                        $fyId = \App\Models\FinancialYear::where('status','OPEN')->value('id');
+                        if (!$fyId) return 'Set KPI weight (% of 100).';
+                        $fy = \App\Models\FinancialYear::find($fyId);
+                        $used = (float) \App\Models\KpiAllocation::query()
+                            ->where('branch_id', $this->record->id)
+                            ->where('period_type', 'yearly')
+                            ->whereDate('period_start', $fy?->start_date)
+                            ->whereDate('period_end', $fy?->end_date)
+                            ->sum('weight_percent');
+                        $remaining = max(100 - $used, 0);
+                        return 'Assigned: ' . number_format($used, 2) . '%. Remaining: ' . number_format($remaining, 2) . '%.';
+                    }),
             ])
             ->action(function (array $data): void {
                 $fy = \App\Models\FinancialYear::findOrFail($data['financial_year_id']);
                 $ids = collect($data['kpi_ids'] ?? [])->filter()->unique();
                 $count = 0;
+
+                $used = (float) \App\Models\KpiAllocation::query()
+                    ->where('branch_id', $this->record->id)
+                    ->where('period_type', 'yearly')
+                    ->whereDate('period_start', $fy->start_date)
+                    ->whereDate('period_end', $fy->end_date)
+                    ->sum('weight_percent');
+                $newWeight = (float) ($data['weight_percent'] ?? 0);
+                $remaining = 100 - $used;
+                if (($newWeight * $ids->count()) > $remaining + 0.001) {
+                    Notification::make()
+                        ->title('Weight exceeds remaining percentage')
+                        ->body('Remaining: ' . number_format(max($remaining,0), 2) . '%. Reduce weight or KPI count.')
+                        ->danger()
+                        ->send();
+                    return;
+                }
 
                 foreach ($ids as $kpiId) {
                     $exists = \App\Models\KpiAllocation::query()
@@ -461,9 +491,26 @@ class ViewBranch extends ViewRecord
                     ->where('branch_id', $this->record->id)
                     ->findOrFail($arguments['id'] ?? null);
 
+                $newWeight = (float) ($data['weight_percent'] ?? 0);
+                $used = (float) \App\Models\KpiAllocation::query()
+                    ->where('branch_id', $this->record->id)
+                    ->where('period_type', 'yearly')
+                    ->whereDate('period_start', $allocation->period_start)
+                    ->whereDate('period_end', $allocation->period_end)
+                    ->where('id', '!=', $allocation->id)
+                    ->sum('weight_percent');
+                if (($used + $newWeight) > 100.001) {
+                    Notification::make()
+                        ->title('Weight exceeds 100%')
+                        ->body('Assigned: ' . number_format($used,2) . '%. Remaining: ' . number_format(max(100-$used,0),2) . '%.')
+                        ->danger()
+                        ->send();
+                    return;
+                }
+
                 $allocation->update([
                     'target_value' => $data['target_value'],
-                    'weight_percent' => $data['weight_percent'] ?? 0,
+                    'weight_percent' => $newWeight,
                     'period_type' => $data['period_type'] ?? $allocation->period_type,
                     'status' => $data['status'] ?? $allocation->status,
                 ]);

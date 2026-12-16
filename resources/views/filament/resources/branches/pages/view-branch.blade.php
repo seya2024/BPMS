@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly' }">
+    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {} }">
         <div style="border:0.5px solid #dbeafe;border-radius:28px;background:linear-gradient(135deg,#0f172a 0%,#1e40af 45%,#3b82f6 100%);padding:30px;color:#fff;box-shadow:0 20px 45px rgba(15,23,42,.20);position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:999px;background:rgba(255,255,255,.08);"></div>
             <div style="position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:999px;background:rgba(255,255,255,.06);"></div>
@@ -119,6 +119,18 @@
             @endphp
 
             <div style="padding:14px 20px;border-bottom:0.5px solid #e5e7eb;background:#fff;">
+                @php
+                     = \App\Models\FinancialYear::where('status','OPEN')->first();
+                     =  ? (float) \App\Models\KpiAllocation::where('branch_id',->record->id)->where('period_type','yearly')->whereDate('period_start',->start_date)->whereDate('period_end',->end_date)->sum('weight_percent') : 0;
+                     = max(100 - , 0);
+                @endphp
+                <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                    <div style="font-size:12px;color:#64748b;">Current FY: <span style="font-weight:700;color:#0f172a;">{{ ->name ?? '-' }}</span></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;border:1px solid #bfdbfe;">Assigned: {{ number_format(,2) }}%</span>
+                        <span style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#f0fdf4;color:#166534;font-size:12px;font-weight:700;border:1px solid #bbf7d0;">Remaining: {{ number_format(,2) }}%</span>
+                    </div>
+                </div>
                 <div style="display:inline-flex;gap:8px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:12px;padding:6px;">
                     @foreach($periodTabs as $pKey => $pLabel)
                         @php $pCount = collect($allKpiTargets)->where('period_type', $pKey)->count(); @endphp
@@ -148,16 +160,28 @@
                         @else
                             @foreach($grouped as $groupLabel => $groupRows)
                                 @if(in_array($pKey, ['quarterly','monthly','weekly']))
-                                    <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #e5e7eb;background:#f8fafc;">
-                                        <td colspan="7" style="padding:10px 16px;font-size:12px;font-weight:800;color:#334155;letter-spacing:.02em;">{{ $groupLabel }}</td>
+                                    @php $gKey = $pKey . '_' . md5($groupLabel); @endphp
+                                    <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;" @click="openKpiGroups['{{ $gKey }}'] = !openKpiGroups['{{ $gKey }}']">
+                                        <td colspan="7" style="padding:10px 16px;font-size:12px;font-weight:800;color:#334155;letter-spacing:.02em;">
+                                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                                <span>{{ $groupLabel }}</span>
+                                                <span style="display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
+                                                    <span>{{ count($groupRows) }} KPI(s)</span>
+                                                    <x-filament::icon icon="heroicon-o-chevron-down" class="h-4 w-4" x-show="openKpiGroups['{{ $gKey }}']" />
+                                                    <x-filament::icon icon="heroicon-o-chevron-right" class="h-4 w-4" x-show="!openKpiGroups['{{ $gKey }}']" />
+                                                </span>
+                                            </div>
+                                        </td>
                                     </tr>
                                 @endif
                                 @foreach($groupRows as $item)
                                     @php
                                         $progress = $item->progress;
                                         $pColor = $progress === null ? '#64748b' : ($progress >= 100 ? '#16a34a' : ($progress >= 70 ? '#d97706' : '#dc2626'));
+                                        $gKey = $pKey . '_' . md5($groupLabel ?? 'All');
+                                        $rowShow = in_array($pKey, ['quarterly','monthly','weekly']) ? "kpiTab==='{$pKey}' && openKpiGroups['{$gKey}']" : "kpiTab==='{$pKey}'";
                                     @endphp
-                                    <tr x-show="kpiTab==='{{ $pKey }}'" style="border-top:1px solid #eef2f7;">
+                                    <tr x-show="{!! $rowShow !!}" style="border-top:1px solid #eef2f7;">
                                         <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $item->kpi_name ?? '-' }} @if(!empty($item->period_label) && in_array($pKey,['quarterly','monthly','weekly']))<span style="margin-left:6px;font-size:10px;color:#64748b;font-weight:600;">({{ $item->period_label }})</span>@elseif(($item->derived ?? false))<span style="margin-left:6px;font-size:10px;color:#64748b;font-weight:600;">(from yearly)</span>@endif</td>
                                         <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $item->target_value, 2) }}</td>
                                         <td style="{{ $td }}">{{ number_format((float) $item->actual_value, 2) }}</td>
