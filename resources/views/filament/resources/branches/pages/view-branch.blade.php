@@ -53,6 +53,7 @@
             if ($subCount > 0 || ! $this->record->parent_branch_id) {
                 $tabs['subbranches'] = ['Sub-Branches','heroicon-o-building-storefront', $subCount];
             }
+            $tabs['pending_approval'] = ['Pending Approval','heroicon-o-clock', \App\Models\DailyPerformanceReport::where('branch_id',$this->record->id)->whereIn('status',['pending_supervisor','pending_district','pending_hq'])->count()];
             $tabs['daily_actual'] = ['Daily Actual','heroicon-o-document-chart-bar', \App\Models\DailyPerformanceItem::whereHas('report', fn($q)=>$q->where('branch_id',$this->record->id))->count()];
         @endphp
         <div style="display:inline-flex;gap:10px;flex-wrap:wrap;background:#ffffff;border:0.5px solid #e5e7eb;border-radius:16px;padding:8px;box-shadow:0 4px 12px rgba(15,23,42,.04);">
@@ -299,6 +300,45 @@
                     <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No employee achievement data found.</td></tr>
                 @endforelse
                 </tbody></table>
+            </div>
+        </div>
+
+        <div x-show="tab==='pending_approval'" x-cloak style="{{ $panel }}">
+            <div style="{{ $head }}">
+                <div style="font-size:17px;font-weight:800;color:#0f172a;">Pending Approvals</div>
+                <div style="font-size:12px;color:#64748b;margin-top:4px;">Daily performance reports waiting for approval</div>
+            </div>
+            <div style="overflow:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                    <thead style="background:#fff;"><tr>
+                        <th style="{{ $th }}">Business Date</th>
+                        <th style="{{ $th }}">Employee</th>
+                        <th style="{{ $th }}">Supervisor</th>
+                        <th style="{{ $th }}">Score</th>
+                        <th style="{{ $th }}">Status</th>
+                    </tr></thead>
+                    <tbody>
+                    @forelse($this->getPendingApprovals() as $report)
+                        @php
+                            $statusLabel = match($report->status) {
+                                'pending_supervisor' => 'Pending Supervisor',
+                                'pending_district' => 'Pending District',
+                                'pending_hq' => 'Pending HQ',
+                                default => $report->status,
+                            };
+                        @endphp
+                        <tr style="border-top:1px solid #eef2f7;">
+                            <td style="{{ $td }}">{{ $report->business_date?->format('Y-m-d') ?? '-' }}</td>
+                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->employee?->name ?? '-' }}</td>
+                            <td style="{{ $td }}">{{ $report->supervisor?->name ?? '-' }}</td>
+                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->overall_score !== null ? number_format((float)$report->overall_score,2).'%' : '-' }}</td>
+                            <td style="{{ $td }}"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11px;font-weight:700;">{{ $statusLabel }}</span></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b;">No pending approvals found.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
 

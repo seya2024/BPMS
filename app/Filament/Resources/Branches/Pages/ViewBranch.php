@@ -1172,6 +1172,17 @@ class ViewBranch extends ViewRecord
             ->get();
     }
 
+    public function getPendingApprovals()
+    {
+        return \App\Models\DailyPerformanceReport::query()
+            ->where('branch_id', $this->record->id)
+            ->whereIn('status', ['pending_supervisor', 'pending_district', 'pending_hq'])
+            ->with(['employee', 'supervisor'])
+            ->latest('business_date')
+            ->limit(200)
+            ->get();
+    }
+
     public function getEmployeeAchievements()
     {
         $items = \App\Models\DailyPerformanceItem::query()
