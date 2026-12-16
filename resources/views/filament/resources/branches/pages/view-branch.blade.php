@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {} }">
+    <div class="space-y-6" x-data="{ tab: @js($activeTab), kpiTab: 'yearly', openKpiGroups: {}, achievementTab: 'branch' }">
         <div style="border:0.5px solid #dbeafe;border-radius:28px;background:linear-gradient(135deg,#0f172a 0%,#1e40af 45%,#3b82f6 100%);padding:30px;color:#fff;box-shadow:0 20px 45px rgba(15,23,42,.20);position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:999px;background:rgba(255,255,255,.08);"></div>
             <div style="position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:999px;background:rgba(255,255,255,.06);"></div>
@@ -228,16 +228,51 @@
         </div>
 
         <div x-show="tab==='achievements'" x-cloak style="{{ $panel }}">
-            <div style="{{ $head }}"><div style="font-size:17px;font-weight:800;color:#0f172a;">Achievements</div><div style="font-size:12px;color:#64748b;margin-top:4px;">Recent daily performance results</div></div>
-            <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                <th style="{{ $th }}">Date</th><th style="{{ $th }}">Employee</th><th style="{{ $th }}">Score</th><th style="{{ $th }}">Status</th>
-            </tr></thead><tbody>
-            @forelse($this->getAchievements() as $report)
-                <tr style="border-top:1px solid #eef2f7;"><td style="{{ $td }}">{{ $report->business_date?->format('Y-m-d') ?? '-' }}</td><td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $report->employee?->name ?? '-' }}</td><td style="{{ $td }}font-weight:800;color:#0f172a;">{{ $report->overall_score }}%</td><td style="{{ $td }}"><span style="display:inline-flex;padding:6px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">{{ $report->status }}</span></td></tr>
-            @empty
-                <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No performance reports found.</td></tr>
-            @endforelse
-            </tbody></table></div>
+            <div style="{{ $head }}display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+                <div>
+                    <div style="font-size:17px;font-weight:800;color:#0f172a;">Achievements</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:4px;">Branch and employee performance achievements</div>
+                </div>
+                <div style="display:inline-flex;gap:8px;flex-wrap:wrap;background:#f8fafc;border:0.5px solid #e5e7eb;border-radius:12px;padding:6px;">
+                    <button type="button" @click="achievementTab='branch'" :style="achievementTab==='branch' ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;' : 'background:#fff;color:#64748b;border:1px solid #e5e7eb;'" style="padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Per Branch</button>
+                    <button type="button" @click="achievementTab='employee'" :style="achievementTab==='employee' ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;' : 'background:#fff;color:#64748b;border:1px solid #e5e7eb;'" style="padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Per Employee</button>
+                </div>
+            </div>
+
+            <div x-show="achievementTab==='branch'" style="overflow:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
+                    <th style="{{ $th }}">KPI</th><th style="{{ $th }}">Target (Sum)</th><th style="{{ $th }}">Actual (Sum)</th><th style="{{ $th }}">Achievement</th>
+                </tr></thead><tbody>
+                @forelse($this->getBranchAchievements() as $row)
+                    @php $pct = $row->avg_achievement !== null ? round((float)$row->avg_achievement,1) : null; @endphp
+                    <tr style="border-top:1px solid #eef2f7;">
+                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->kpi?->name ?? '-' }}</td>
+                        <td style="{{ $td }}">{{ number_format((float) $row->target_total, 2) }}</td>
+                        <td style="{{ $td }}">{{ number_format((float) $row->actual_total, 2) }}</td>
+                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $pct !== null ? $pct.'%' : '-' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No branch achievement data found.</td></tr>
+                @endforelse
+                </tbody></table>
+            </div>
+
+            <div x-show="achievementTab==='employee'" x-cloak style="overflow:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
+                    <th style="{{ $th }}">Employee</th><th style="{{ $th }}">Reports</th><th style="{{ $th }}">Avg Score</th><th style="{{ $th }}">Last Report</th>
+                </tr></thead><tbody>
+                @forelse($this->getEmployeeAchievements() as $row)
+                    <tr style="border-top:1px solid #eef2f7;">
+                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->employee?->name ?? '-' }}</td>
+                        <td style="{{ $td }}">{{ $row->reports_count }}</td>
+                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $row->avg_score, 1) }}%</td>
+                        <td style="{{ $td }}">{{ $row->last_date ?? '-' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No employee achievement data found.</td></tr>
+                @endforelse
+                </tbody></table>
+            </div>
         </div>
 
         <div x-show="tab==='subbranches'" x-cloak style="{{ $panel }}">

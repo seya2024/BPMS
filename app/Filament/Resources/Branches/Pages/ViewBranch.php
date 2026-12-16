@@ -694,4 +694,26 @@ class ViewBranch extends ViewRecord
             ->limit(100)
             ->get();
     }
+
+    public function getBranchAchievements()
+    {
+        return \App\Models\DailyPerformanceItem::query()
+            ->selectRaw('kpi_id, SUM(actual_value) as actual_total, SUM(target_value) as target_total, AVG(achievement_percent) as avg_achievement')
+            ->whereHas('report', fn ($q) => $q->where('branch_id', $this->record->id))
+            ->groupBy('kpi_id')
+            ->with('kpi')
+            ->get();
+    }
+
+    public function getEmployeeAchievements()
+    {
+        return \App\Models\DailyPerformanceReport::query()
+            ->selectRaw('employee_id, COUNT(*) as reports_count, AVG(overall_score) as avg_score, MAX(business_date) as last_date')
+            ->where('branch_id', $this->record->id)
+            ->groupBy('employee_id')
+            ->with('employee')
+            ->orderByDesc('last_date')
+            ->limit(200)
+            ->get();
+    }
 }
