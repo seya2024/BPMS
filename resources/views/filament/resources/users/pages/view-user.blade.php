@@ -125,7 +125,11 @@
                     <div class="ep-section-sub">Organizational and role assignment (latest assignment displayed).</div>
                     @php
                         $districts = \App\Models\District::orderBy('name')->get(['id','name']);
-                        $branches = \App\Models\Branch::orderBy('name')->get(['id','name']);
+                        $branchesQuery = \App\Models\Branch::query()->orderBy('name');
+                        if (!empty($this->assignment_district_id)) {
+                            $branchesQuery->where('district_id', $this->assignment_district_id);
+                        }
+                        $branches = $branchesQuery->get(['id','name']);
                         $positions = \App\Models\JobPosition::orderBy('name')->get(['id','name']);
                         $usersList = \App\Models\User::orderBy('name')->limit(200)->get(['id','name']);
                     @endphp
@@ -134,7 +138,7 @@
                         <div class="ep-fields">
                             <div class="ep-field">
                                 <div class="ep-field-k">District</div>
-                                <select wire:model="assignment_district_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
+                                <select wire:model.live="assignment_district_id" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;">
                                     <option value="">Select district</option>
                                     @foreach($districts as $d)
                                         <option value="{{ $d->id }}">{{ $d->name }}</option>

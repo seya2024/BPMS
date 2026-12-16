@@ -37,6 +37,16 @@ class ViewUser extends ViewRecord
         $this->assignment_assigned_by = $r->assigned_by ?: auth()->id();
     }
 
+    public function updatedAssignmentDistrictId($value): void
+    {
+        if ($value && $this->assignment_branch_id) {
+            $belongs = \App\Models\Branch::where('id', $this->assignment_branch_id)->where('district_id', $value)->exists();
+            if (! $belongs) {
+                $this->assignment_branch_id = null;
+            }
+        }
+    }
+
     public function saveAssignment(): void
     {
         $data = $this->validate([
