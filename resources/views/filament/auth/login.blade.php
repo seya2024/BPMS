@@ -233,6 +233,8 @@
         }
         .bpms-note strong { color: #334155; }
         .bpms-footer { margin-top: 18px; text-align: center; color: #94a3b8; font-size: .75rem; }
+        .bpms-footer-bottom { position: absolute; left: 16px; right: 16px; bottom: 14px; margin-top: 0; z-index: 6; }
+        .bpms-panel { padding-bottom: 72px; }
 
         /* Dark */
         .dark .bpms-panel {
@@ -570,11 +572,11 @@
                     <x-filament::icon icon="heroicon-m-information-circle" class="h-5 w-5" style="color:#3b82f6; flex:0 0 auto; margin-top:2px;" />
                     <div><strong>Need access?</strong> Contact your system administrator for account support or password assistance.</div>
                 </div>
+            </div>
 
-                <div class="bpms-footer">
-                    <span>&copy; {{ date('Y') }} BPMS. All rights reserved.</span>
-                    <span class="slogan" style="display:block; margin-top:6px; color:#2563EB; font-weight:700; letter-spacing:.01em;">Drive Performance. Achieve More.</span>
-                </div>
+            <div class="bpms-footer bpms-footer-bottom">
+                <span>&copy; {{ date('Y') }} BPMS. All rights reserved.</span>
+                <span class="slogan" style="display:block; margin-top:6px; color:#2563EB; font-weight:700; letter-spacing:.01em;">Drive Performance. Achieve More.</span>
             </div>
         </section>
     </div>

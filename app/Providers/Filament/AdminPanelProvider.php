@@ -33,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
 
             ->login(Login::class)
+            ->homeUrl(fn (): string => \App\Filament\Pages\Home::getUrl())
 
             ->colors([
                 'primary' => Color::Blue,
