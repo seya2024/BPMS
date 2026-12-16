@@ -23,7 +23,7 @@
                         <div style="height:6px;background:linear-gradient(90deg,#2563eb 0%,#0ea5e9 100%);"></div>
                         <a href="{{ \App\Filament\Resources\Districts\DistrictResource::getUrl('edit', ['record' => $district]) }}"
                            title="Edit"
-                           style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:10px;background:#fff;border:0.5px solid #e5e7eb;color:#475569;display:flex;align-items:center;justify-content:center;z-index:2;text-decoration:none;">
+                           style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;color:#2563eb;display:flex;align-items:center;justify-content:center;z-index:5;text-decoration:none;box-shadow:0 2px 6px rgba(15,23,42,.08);">
                             <x-filament::icon icon="heroicon-o-pencil-square" class="h-4 w-4" />
                         </a>
                         <a href="{{ \App\Filament\Resources\Districts\DistrictResource::getUrl('view', ['record' => $district]) }}" style="display:block;padding:22px;text-decoration:none;">

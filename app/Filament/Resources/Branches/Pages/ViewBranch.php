@@ -20,7 +20,7 @@ class ViewBranch extends ViewRecord
                 ->color('gray')
                 ->outlined()
                 ->size('sm')
-                ->action(fn () => $this->js('window.history.back()')),
+                ->url(url()->previous()),
             EditAction::make(),
         ];
     }

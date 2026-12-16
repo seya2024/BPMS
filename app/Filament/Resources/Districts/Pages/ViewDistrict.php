@@ -26,7 +26,7 @@ class ViewDistrict extends ViewRecord
                 ->color('gray')
                 ->outlined()
                 ->size('sm')
-                ->action(fn () => $this->js('window.history.back()')),
+                ->url(url()->previous()),
             Action::make('gridView')
                 ->label('Grid View')
                 ->icon('heroicon-o-squares-2x2')
