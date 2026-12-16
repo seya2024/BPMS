@@ -746,13 +746,31 @@ class ViewBranch extends ViewRecord
 
     public function getEmployeeAchievements()
     {
-        return \App\Models\DailyPerformanceReport::query()
-            ->selectRaw('employee_id, COUNT(*) as reports_count, AVG(overall_score) as avg_score, MAX(business_date) as last_date')
-            ->where('branch_id', $this->record->id)
-            ->groupBy('employee_id')
-            ->with('employee')
-            ->orderByDesc('last_date')
-            ->limit(200)
+        $items = \App\Models\DailyPerformanceItem::query()
+            ->selectRaw('daily_performance_reports.employee_id, daily_performance_items.kpi_id, SUM(daily_performance_items.actual_value) as actual_total, SUM(daily_performance_items.target_value) as target_total, AVG(daily_performance_items.achievement_percent) as avg_achievement')
+            ->join('daily_performance_reports', 'daily_performance_reports.id', '=', 'daily_performance_items.daily_performance_report_id')
+            ->where('daily_performance_reports.branch_id', $this->record->id)
+            ->groupBy('daily_performance_reports.employee_id', 'daily_performance_items.kpi_id')
+            ->with(['kpi'])
             ->get();
+
+        $employees = User::whereIn('id', $items->pluck('employee_id')->filter()->unique())->get()->keyBy('id');
+
+        return $items->groupBy('employee_id')->map(function ($group, $employeeId) use ($employees) {
+            return (object) [
+                'employee' => $employees->get($employeeId),
+                'kpis' => $group->map(function ($r) {
+                    $target = (float) $r->target_total;
+                    $actual = (float) $r->actual_total;
+                    $pct = $target > 0 ? round(($actual / $target) * 100, 1) : ( $r->avg_achievement !== null ? round((float)$r->avg_achievement,1) : null);
+                    return (object) [
+                        'kpi_name' => $r->kpi?->name ?? '-',
+                        'target' => $target,
+                        'actual' => $actual,
+                        'percentage' => $pct,
+                    ];
+                })->values(),
+            ];
+        })->sortBy(fn ($g) => $g->employee?->name ?? '')->values();
     }
 }

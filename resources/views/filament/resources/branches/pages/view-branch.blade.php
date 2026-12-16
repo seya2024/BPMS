@@ -259,15 +259,20 @@
 
             <div x-show="achievementTab==='employee'" x-cloak style="overflow:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:14px;"><thead style="background:#fff;"><tr>
-                    <th style="{{ $th }}">Employee</th><th style="{{ $th }}">Reports</th><th style="{{ $th }}">Avg Score</th><th style="{{ $th }}">Last Report</th>
+                    <th style="{{ $th }}">Employee / KPI</th><th style="{{ $th }}">Target</th><th style="{{ $th }}">Actual</th><th style="{{ $th }}">Percentage</th>
                 </tr></thead><tbody>
-                @forelse($this->getEmployeeAchievements() as $row)
-                    <tr style="border-top:1px solid #eef2f7;">
-                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->employee?->name ?? '-' }}</td>
-                        <td style="{{ $td }}">{{ $row->reports_count }}</td>
-                        <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ number_format((float) $row->avg_score, 1) }}%</td>
-                        <td style="{{ $td }}">{{ $row->last_date ?? '-' }}</td>
+                @forelse($this->getEmployeeAchievements() as $group)
+                    <tr style="border-top:1px solid #e5e7eb;background:#f8fafc;">
+                        <td colspan="4" style="padding:10px 16px;font-size:13px;font-weight:800;color:#0f172a;">{{ $group->employee?->name ?? 'Unknown Employee' }}</td>
                     </tr>
+                    @foreach($group->kpis as $row)
+                        <tr style="border-top:1px solid #eef2f7;">
+                            <td style="{{ $td }}padding-left:28px;color:#334155;">{{ $row->kpi_name ?? '-' }}</td>
+                            <td style="{{ $td }}">{{ number_format((float) $row->target, 2) }}</td>
+                            <td style="{{ $td }}">{{ number_format((float) $row->actual, 2) }}</td>
+                            <td style="{{ $td }}font-weight:700;color:#0f172a;">{{ $row->percentage !== null ? number_format((float)$row->percentage, 1).'%' : '-' }}</td>
+                        </tr>
+                    @endforeach
                 @empty
                     <tr><td colspan="4" style="padding:30px;text-align:center;color:#64748b;">No employee achievement data found.</td></tr>
                 @endforelse
