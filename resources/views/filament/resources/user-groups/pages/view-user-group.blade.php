@@ -163,17 +163,28 @@
             <div x-show="open" x-cloak>
 
             @if($permissions->count() > 0)
-                <div style="padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px;">
-                    @foreach($permissions as $permission)
-                        <span style="display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;background:#f8fafc;border:1px solid #e5e7eb;color:#334155;font-size:12px;font-weight:700;">
-                            {{ $permission->name }}
-                        </span>
+                <div style="padding:18px 20px;display:grid;gap:16px;">
+                    @foreach($permissions->groupBy(fn ($p) => $p->module_label) as $module => $items)
+                        <div style="border:1px solid #eef2f7;border-radius:14px;overflow:hidden;">
+                            <div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                                <div style="font-size:13px;font-weight:800;color:#0f172a;">{{ $module }}</div>
+                                <div style="font-size:11px;font-weight:700;color:#475569;background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:3px 8px;">{{ $items->count() }}</div>
+                            </div>
+                            <div style="padding:14px;display:flex;flex-wrap:wrap;gap:10px;">
+                                @foreach($items as $permission)
+                                    <span style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:12px;font-weight:700;">
+                                        <span>{{ $permission->display_name ?: $permission->name }}</span>
+                                        <span style="color:#64748b;font-weight:600;">{{ $permission->name }}</span>
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
                     @endforeach
                 </div>
             @else
                 <div class="ug-empty">
                     <div class="ug-empty-title">No permissions assigned yet</div>
-                    <div>Assign permissions to this group from the group permission settings.</div>
+                    <div>Use <strong>Assign Permissions</strong> to assign permissions to this group.</div>
                 </div>
             @endif
             </div>

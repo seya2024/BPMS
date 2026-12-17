@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 
 class ModelPermissionsSeeder extends Seeder
@@ -47,14 +48,35 @@ class ModelPermissionsSeeder extends Seeder
 
         foreach ($resources as $resource => $actions) {
             foreach ($actions as $action) {
-                Permission::firstOrCreate([
-                    'name' => "{$action} {$resource}",
-                    'guard_name' => 'web',
-                ]);
+                $name = "{$action} {$resource}";
+                $display = Str::of($name)->replace(['_', '-', '.'], ' ')->trim()->headline()->toString();
+                $module = Str::of($resource)->replace(' ', '_')->toString();
+
+                Permission::query()->updateOrCreate(
+                    ['name' => $name, 'guard_name' => 'web'],
+                    ['display_name' => $display, 'module' => $module]
+                );
             }
         }
 
-        // Ensure super_admin/admin keep full access
+        // Backfill any existing permissions missing display_name/module
+        Permission::query()->get()->each(function (Permission $p): void {
+            $changes = [];
+            if (empty($p->display_name)) {
+                $name = (string) $p->name;
+                $changes['display_name'] = str_contains($name, '.')
+                    ? Str::of(Str::before($name, '.'))->replace(['_', '-'], ' ')->headline() . ' ' . Str::of(Str::after($name, '.'))->replace(['_', '-'], ' ')->headline()
+                    : Str::of($name)->replace(['_', '-'], ' ')->headline()->toString();
+            }
+            if (empty($p->module)) {
+                $name = (string) $p->name;
+                $changes['module'] = str_contains($name, '.') ? Str::before($name, '.') : Str::of($name)->after(' ')->replace(' ', '_')->toString();
+            }
+            if ($changes) {
+                $p->forceFill($changes)->save();
+            }
+        });
+
         foreach (['super_admin', 'admin'] as $roleName) {
             $role = \Spatie\Permission\Models\Role::where('name', $roleName)->where('guard_name', 'web')->first();
             if ($role) {

@@ -82,9 +82,18 @@ class ViewUserGroup extends ViewRecord
                         ->multiple()
                         ->searchable()
                         ->preload()
-                        ->options(fn () => Permission::query()->orderBy('name')->pluck('name', 'id')->all())
+                        ->options(function (): array {
+                            return Permission::query()
+                                ->orderBy('name')
+                                ->get()
+                                ->groupBy(fn (Permission $p) => $p->module_label)
+                                ->map(fn ($items) => $items->mapWithKeys(fn (Permission $p) => [
+                                    $p->id => ($p->display_name ?: $p->name) . ' (' . $p->name . ')',
+                                ])->all())
+                                ->toArray();
+                        })
                         ->default(fn () => $this->record->permissions()->pluck('permissions.id')->all())
-                        ->helperText('Selected permissions will be synced to this group.'),
+                        ->helperText('Selected permissions will be synced to this group. Permissions are grouped by model.'),
                 ])
                 ->action(function (array $data): void {
                     $ids = collect($data['permissions'] ?? [])->filter()->values()->all();
