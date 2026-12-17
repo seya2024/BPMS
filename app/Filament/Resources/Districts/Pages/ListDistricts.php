@@ -38,7 +38,7 @@ class ListDistricts extends ListRecords
 
     public function editDistrictAction(): Action
     {
-        return Action::make('editDistrict')
+        return Action::make('editDistrict')->icon('heroicon-o-pencil-square')
             ->label('Edit')
             ->modalHeading('Edit District')
             ->modalWidth('md')

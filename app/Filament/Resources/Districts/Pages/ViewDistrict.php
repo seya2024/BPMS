@@ -62,7 +62,7 @@ class ViewDistrict extends ViewRecord
 
     public function editBranchAction(): Action
     {
-        return Action::make('editBranch')
+        return Action::make('editBranch')->icon('heroicon-o-pencil-square')
             ->label('Edit Branch')
             ->modalHeading('Edit Branch')
             ->fillForm(fn (array $arguments): array => Branch::query()->whereKey($arguments['record'])->first()?->only(['name','code','grade','bankingType_id']) ?? [])

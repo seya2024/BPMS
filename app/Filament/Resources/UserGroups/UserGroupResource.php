@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\UserGroups;
 
+use App\Filament\Resources\UserGroups\Pages\CreateUserGroup;
+use App\Filament\Resources\UserGroups\Pages\EditUserGroup;
 use App\Filament\Resources\UserGroups\Pages\ListUserGroups;
 use App\Filament\Resources\UserGroups\Pages\ViewUserGroup;
 use App\Filament\Resources\UserGroups\Schemas\UserGroupForm;
@@ -62,7 +64,9 @@ class UserGroupResource extends Resource
     {
         return [
             'index' => ListUserGroups::route('/'),
+            'create' => CreateUserGroup::route('/create'),
             'view' => ViewUserGroup::route('/{record}'),
+            'edit' => EditUserGroup::route('/{record}/edit'),
         ];
     }
 }

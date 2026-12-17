@@ -1237,7 +1237,7 @@ class ViewBranch extends ViewRecord
 
     public function approvePendingItemAction(): Action
     {
-        return Action::make('approvePendingItem')
+        return Action::make('approvePendingItem')->icon('heroicon-o-check-circle')
             ->label('Approve')
             ->color('success')
             ->requiresConfirmation()
@@ -1275,7 +1275,7 @@ class ViewBranch extends ViewRecord
 
     public function rejectPendingItemAction(): Action
     {
-        return Action::make('rejectPendingItem')
+        return Action::make('rejectPendingItem')->icon('heroicon-o-x-circle')
             ->label('Reject')
             ->color('danger')
             ->requiresConfirmation()

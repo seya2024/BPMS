@@ -190,7 +190,7 @@ class Reportings extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('exportExcel')
+            Action::make('exportExcel')->icon('heroicon-o-arrow-down-tray')
                 ->label('Export to Excel')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->outlined()

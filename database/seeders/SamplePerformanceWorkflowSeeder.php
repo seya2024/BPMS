@@ -4,9 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\EmployeeKpiAssignment;
-use App\Models\Kpi;
+use App\Models\KPI;
 use App\Models\KpiAllocation;
-use App\Models\KpiCategory;
+use App\Models\KPICategory;
 use App\Models\User;
 use App\Services\DailyPerformanceSubmissionService;
 use App\Services\KpiAllocationService;

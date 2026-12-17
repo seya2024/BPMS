@@ -339,7 +339,7 @@ class BatchDailyAccountOpenings extends Page
                     ->livewireSubmitHandler('save')
                     ->footer([
                         Actions::make([
-                            Action::make('back')
+                            Action::make('back')->icon('heroicon-o-arrow-left')
                                 ->label('Back')
                                 ->icon('heroicon-o-arrow-left')
                                 ->url(
@@ -349,7 +349,7 @@ class BatchDailyAccountOpenings extends Page
                                 )
                                 ->color('gray'),
 
-                            Action::make('save')
+                            Action::make('save')->icon('heroicon-o-check-circle')
                                 ->label('Save All')
                                 ->icon('heroicon-o-check')
                                 ->submit('form'),

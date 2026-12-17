@@ -7,7 +7,7 @@ use App\Filament\Resources\Kpis\Pages\ViewKpi;
 use App\Filament\Resources\Kpis\Schemas\KpiForm;
 use App\Filament\Resources\Kpis\Schemas\KpiInfolist;
 use App\Filament\Resources\Kpis\Tables\KpisTable;
-use App\Models\Kpi;
+use App\Models\KPI;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;

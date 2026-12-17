@@ -30,7 +30,7 @@ class ListFinancialYears extends ListRecords
         ! FinancialYear::where('status', 'OPEN')->exists()
     ),
 
-        Action::make('generate_periods')
+        Action::make('generate_periods')->icon('heroicon-o-calendar-days')
             ->label('Generate Quarters')
             ->requiresConfirmation()
               // ✅ show only if OPEN FY exists
