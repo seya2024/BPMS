@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Permissions\Schemas;
 
-use Filament\Schemas\Components\Grid;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class PermissionInfolist
@@ -19,7 +19,12 @@ class PermissionInfolist
                         Grid::make(2)
                             ->schema([
                                 TextEntry::make('name')
-                                    ->label('Permission Name'),
+                                    ->label('Permission Code')
+                                    ->copyable(),
+
+                                TextEntry::make('display_name')
+                                    ->label('Display Name')
+                                    ->placeholder('-'),
 
                                 TextEntry::make('guard_name')
                                     ->label('Guard'),

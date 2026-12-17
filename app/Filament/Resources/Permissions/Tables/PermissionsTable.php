@@ -12,9 +12,17 @@ class PermissionsTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('display_name')
+                    ->label('Display Name')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->placeholder('-'),
+
+                TextColumn::make('name')
+                    ->label('Permission Code')
+                    ->searchable()
+                    ->sortable()
+                    ->copyable(),
 
                 TextColumn::make('guard_name')
                     ->label('Guard')
