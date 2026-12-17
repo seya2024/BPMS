@@ -33,7 +33,6 @@ class AdminPanelProvider extends PanelProvider
             ->homeUrl(fn () => \App\Filament\Pages\Home::getUrl())
             ->login(\App\Filament\Auth\Login::class)
             ->passwordReset()
-            ->profile(\App\Filament\Pages\Profile::class)
             ->brandName('Dashen Bank BPMS')
             ->colors([
                 'primary' => Color::Blue,
