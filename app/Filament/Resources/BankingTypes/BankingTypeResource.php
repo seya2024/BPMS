@@ -22,7 +22,7 @@ class BankingTypeResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Banking type';
     protected static ?string $recordTitleAttribute = 'BankingType';
-    protected static string|\UnitEnum|null $navigationGroup = 'System Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Setting';
 
 
     public static function form(Schema $schema): Schema
@@ -55,3 +55,4 @@ class BankingTypeResource extends Resource
         ];
     }
 }
+

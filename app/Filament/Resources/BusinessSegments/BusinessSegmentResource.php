@@ -22,7 +22,7 @@ class BusinessSegmentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Business Segment';
     protected static ?string $recordTitleAttribute = 'BusinessSegment';
-    protected static string|\UnitEnum|null $navigationGroup = 'System Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Setting';
 
     public static function form(Schema $schema): Schema
     {
@@ -54,3 +54,4 @@ class BusinessSegmentResource extends Resource
         ];
     }
 }
+

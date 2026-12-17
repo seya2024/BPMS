@@ -23,7 +23,7 @@ class FinancialYearResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChevronRight;
     protected static ?string $navigationLabel = 'Financial Year';
     protected static ?string $recordTitleAttribute = 'FinancialYear';
-    protected static string|\UnitEnum|null $navigationGroup = 'System Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Setting';
 
     public static function form(Schema $schema): Schema
     {
@@ -71,3 +71,4 @@ class FinancialYearResource extends Resource
         ];
     }
 }
+

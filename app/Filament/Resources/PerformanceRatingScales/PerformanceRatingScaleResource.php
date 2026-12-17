@@ -23,7 +23,7 @@ class PerformanceRatingScaleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';
 
-    protected static UnitEnum|string|null $navigationGroup = 'System Settings';
+    protected static UnitEnum|string|null $navigationGroup = 'Setting';
 
     protected static ?string $navigationLabel = 'Rating Scales';
 
@@ -67,3 +67,4 @@ class PerformanceRatingScaleResource extends Resource
         ];
     }
 }
+
