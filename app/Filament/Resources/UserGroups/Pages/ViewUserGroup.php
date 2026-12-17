@@ -15,6 +15,8 @@ class ViewUserGroup extends ViewRecord
 {
     protected static string $resource = UserGroupResource::class;
 
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = 'full';
+
     protected string $view = 'filament.resources.user-groups.pages.view-user-group';
 
     public function getViewData(): array

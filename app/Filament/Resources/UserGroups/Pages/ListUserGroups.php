@@ -13,6 +13,8 @@ class ListUserGroups extends Page
 
     protected static ?string $title = 'User Groups';
 
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = 'full';
+
     protected string $view = 'filament.resources.user-groups.pages.list-user-groups';
 
     protected function getHeaderActions(): array
