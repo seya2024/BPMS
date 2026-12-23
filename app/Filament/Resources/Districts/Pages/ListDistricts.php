@@ -22,10 +22,34 @@ class ListDistricts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->createAnother(true)->label('Add New District')
+            Action::make('createDistrict')
+                ->label('Add New District')
                 ->icon('heroicon-o-plus')
+                ->color('primary')
                 ->outlined()
-                ->size('sm'),
+                ->size('sm')
+                ->modalHeading('Add New District')
+                ->modalWidth('md')
+                ->form([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(District::class, 'name')
+                        ->rule(['string', 'regex:/^[A-Za-z ]+$/']),
+                    Select::make('location_type')
+                        ->label('Location Type')
+                        ->options([
+                            'City' => 'City',
+                            'Upcountry' => 'Upcountry',
+                        ])
+                        ->required()
+                        ->native(false),
+                ])
+                ->action(function (array $data): void {
+                    District::create($data);
+                    $this->redirect(DistrictResource::getUrl('index'));
+                }),
         ];
     }
 
