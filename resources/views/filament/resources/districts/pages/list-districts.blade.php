@@ -14,6 +14,9 @@
                 @endforeach
             </div>
             <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;flex-wrap:nowrap;">
+                <x-filament::button wire:click="mountAction('createDistrict')" color="primary" outlined size="sm" icon="heroicon-o-plus" tag="button" type="button">
+                    Add New District
+                </x-filament::button>
                 <x-filament::button x-on:click="viewMode='grid'" x-bind:color="viewMode==='grid' ? 'primary' : 'gray'" outlined size="sm" icon="heroicon-o-squares-2x2" tag="button" type="button">
                     Grid View
                 </x-filament::button>
