@@ -33,7 +33,9 @@ class AdminPanelProvider extends PanelProvider
             ->homeUrl(fn () => \App\Filament\Pages\Home::getUrl())
             ->login(\App\Filament\Auth\Login::class)
             ->passwordReset()
-            ->brandName('Dashen Bank BPMS')
+            ->brandName(\App\Services\SettingService::getString('system_name', 'Dashen Bank BPMS'))
+            ->brandLogo(asset('images/logo.jpg') . '?v=' . @filemtime(public_path('images/logo.jpg')))
+            ->brandLogoHeight('3.75rem')
             ->colors([
                 'primary' => Color::Blue,
             ])

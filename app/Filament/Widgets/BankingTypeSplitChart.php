@@ -26,8 +26,8 @@ class BankingTypeSplitChart extends BaseWidget
     {
         $mix = AnalyticsService::bankingTypeMix(branchIds: $this->branchIdsForFilter());
 
-        $conventional = (float) ($mix['Conventional'] ?? 0);
-        $ifb = (float) ($mix['IFB'] ?? 0);
+        $conventional = (float) ($mix['Conventional'] ?? $mix['Conventional Banking'] ?? 0);
+        $ifb = (float) ($mix['IFB'] ?? $mix['Islamic Banking (IFB)'] ?? 0);
 
         // Keep both slices present so the split reads consistently.
         if ($conventional <= 0 && $ifb <= 0) {
@@ -83,7 +83,8 @@ class BankingTypeSplitChart extends BaseWidget
             return 'No deposit data recorded yet.';
         }
 
-        $ifbShare = (($mix['IFB'] ?? 0) / $total) * 100;
+        $ifb = (float) ($mix['IFB'] ?? $mix['Islamic Banking (IFB)'] ?? 0);
+        $ifbShare = ($ifb / $total) * 100;
 
         return 'IFB share: ' . Number::format($ifbShare, precision: 1) . '% of total deposits';
     }

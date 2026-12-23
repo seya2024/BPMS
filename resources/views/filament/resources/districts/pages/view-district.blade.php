@@ -27,7 +27,7 @@
         </div>
 
         @foreach($this->getBranchGroups() as $type => $branches)
-            <details style="border:0.5px solid #e5e7eb;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.03);overflow:hidden;">
+            <details style="border:1px solid #dbe5f1;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.06);overflow:hidden;">
                 <summary style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:16px 18px;background:linear-gradient(180deg,#fcfdff 0%,#f8fafc 100%);">
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div style="width:34px;height:34px;border-radius:10px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;">
@@ -37,7 +37,7 @@
                             <div style="font-size:16px;font-weight:800;color:#0f172a;">{{ $type }}</div>
                             <div style="font-size:12px;color:#64748b;">Banking type group</div>
                         </div>
-                        <div style="font-size:12px;color:#334155;background:#fff;border:0.5px solid #e5e7eb;border-radius:999px;padding:4px 10px;">{{ $branches->count() }} branches</div>
+                        <div style="font-size:12px;font-weight:700;color:#1e40af;background:#dbeafe;border:1px solid #bfdbfe;border-radius:999px;padding:4px 10px;">{{ $branches->count() }} branches</div>
                     </div>
                     <div style="font-size:12px;font-weight:600;color:#2563eb;">Show / Hide</div>
                 </summary>
@@ -47,7 +47,7 @@
                 <div x-show="viewMode === 'grid'">
                     <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;" class="district-branch-grid">
                         @foreach($branches as $branch)
-                            <div style="position:relative;border:0.5px solid #e5e7eb;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);box-shadow:0 4px 12px rgba(15,23,42,.04);transition:transform .16s ease, box-shadow .16s ease;">
+                            <div class="branch-card" style="position:relative;border:1px solid #cbd5e1;border-top:2px solid #2563eb;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);box-shadow:0 6px 16px rgba(15,23,42,.08);transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;">
                                 <button type="button" wire:click="mountAction('editBranch', { record: {{ $branch->id }} })" title="Edit"
                                     style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#2563eb;display:flex;align-items:center;justify-content:center;z-index:5;">
                                     <x-filament::icon icon="heroicon-o-pencil-square" class="h-3.5 w-3.5" />
@@ -57,20 +57,20 @@
                                     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding-right:28px;">
                                         <div style="min-width:0;">
                                             <div style="font-size:10px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.04em;">{{ $type }}</div>
-                                            <div style="margin-top:6px;font-size:14px;font-weight:700;color:#0f172a;line-height:1.3;">{{ $branch->name }}</div>
-                                            <div style="margin-top:4px;font-size:11px;color:#64748b;">Code: {{ $branch->code }}</div>
+                                            <div style="margin-top:6px;font-size:14px;font-weight:800;color:#0f172a;line-height:1.3;">{{ $branch->name }}</div>
+                                            <div style="margin-top:4px;font-size:11px;color:#475569;font-weight:500;">Code: {{ $branch->code }}</div>
                                         </div>
                                         <div style="width:30px;height:30px;border-radius:10px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                             <x-filament::icon icon="heroicon-o-building-storefront" class="h-4 w-4" />
                                         </div>
                                     </div>
                                     <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-                                        <div style="background:#f8fafc;border-radius:10px;padding:8px;">
-                                            <div style="font-size:10px;color:#64748b;">Staff</div>
+                                        <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:8px;">
+                                            <div style="font-size:10px;color:#475569;font-weight:600;">Staff</div>
                                             <div style="margin-top:2px;font-size:16px;font-weight:800;color:#0f172a;">{{ $branch->employees_count ?? 0 }}</div>
                                         </div>
-                                        <div style="background:#f8fafc;border-radius:10px;padding:8px;">
-                                            <div style="font-size:10px;color:#64748b;">Sub</div>
+                                        <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:8px;">
+                                            <div style="font-size:10px;color:#475569;font-weight:600;">Sub</div>
                                             <div style="margin-top:2px;font-size:16px;font-weight:800;color:#0f172a;">{{ $branch->sub_branches_count ?? 0 }}</div>
                                         </div>
                                     </div>
@@ -110,7 +110,13 @@
         @endforeach
 
         <style>
-            .district-branch-grid a:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(15,23,42,.08); }
+            .branch-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(37,99,235,.22) !important; border-color:#2563eb !important; background: #2563eb !important; }
+            .branch-card:hover div, .branch-card:hover span, .branch-card:hover a { color: #fff !important; }
+            .branch-card:hover .fi-icon { color: #fff !important; }
+            .branch-card:hover button { background: rgba(255,255,255,.2) !important; border-color: rgba(255,255,255,.4) !important; color:#fff !important; }
+            .branch-card:hover [style*="background:#f1f5f9"] { background: rgba(255,255,255,.18) !important; border-color: rgba(255,255,255,.28) !important; }
+            .branch-card:hover [style*="background:#eff6ff"] { background: rgba(255,255,255,.18) !important; color:#fff !important; border-color: rgba(255,255,255,.28) !important; }
+            .branch-card:hover [style*="background:linear-gradient(180deg,#eff6ff"] { background: rgba(255,255,255,.18) !important; border-color: rgba(255,255,255,.28) !important; }
             @media (max-width: 1536px) { .district-branch-grid { grid-template-columns: repeat(4,minmax(0,1fr)) !important; } }
             @media (max-width: 1100px) { .district-branch-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; } }
             @media (max-width: 800px) { .district-branch-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }

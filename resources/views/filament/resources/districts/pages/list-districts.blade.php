@@ -28,8 +28,8 @@
             <div style="border:0.5px solid #e5e7eb;border-radius:20px;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,.04);">
             <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;" class="district-grid-cards">
                 @foreach($this->getDistrictCards() as $district)
-                    <div style="display:block;position:relative;overflow:hidden;border:0.5px solid #e5e7eb;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:0;box-shadow:0 10px 25px rgba(15,23,42,.06);transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;">
-                        <div style="height:6px;background:linear-gradient(90deg,#2563eb 0%,#0ea5e9 100%);"></div>
+                    <div class="district-card" style="display:block;position:relative;overflow:hidden;border:1px solid #cbd5e1;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);padding:0;box-shadow:0 10px 25px rgba(15,23,42,.06);transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .18s ease;">
+                        <div style="height:3px;background:linear-gradient(90deg,#2563eb 0%,#0ea5e9 100%);"></div>
                         <button type="button" wire:click="mountAction('editDistrict', { record: '{{ $district->id }}' })"
                            title="Edit"
                            style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;color:#2563eb;display:flex;align-items:center;justify-content:center;z-index:5;box-shadow:0 2px 6px rgba(15,23,42,.08);">
@@ -70,8 +70,14 @@
             </div>
             </div>
             <style>
-                .district-grid-cards > div:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 22px 40px rgba(37,99,235,.14); border-color:#93c5fd !important; }
-                .district-grid-cards > div:hover .district-open-cta { transform: translateX(4px); }
+                .district-card:hover { transform: translateY(-4px); box-shadow: 0 18px 32px rgba(37,99,235,.22) !important; border-color:#2563eb !important; background: #2563eb !important; }
+                .district-card:hover div, .district-card:hover span, .district-card:hover a { color: #fff !important; }
+                .district-card:hover .fi-icon { color: #fff !important; }
+                .district-card:hover button { background: rgba(255,255,255,.2) !important; border-color: rgba(255,255,255,.4) !important; color:#fff !important; }
+                .district-card:hover [style*="background:#ffffff"] { background: rgba(255,255,255,.18) !important; border-color: rgba(255,255,255,.28) !important; }
+                .district-card:hover [style*="background:#eff6ff"] { background: rgba(255,255,255,.18) !important; border-color: rgba(255,255,255,.28) !important; }
+                .district-card:hover [style*="background:linear-gradient(135deg,#2563eb"] { background: rgba(255,255,255,.2) !important; box-shadow:none !important; }
+                .district-card:hover .district-open-cta { transform: translateX(4px); color:#fff !important; }
                 .district-open-cta { transition: transform .2s ease; display:inline-block; }
                 @media (max-width: 1400px) { .district-grid-cards { grid-template-columns: repeat(3,minmax(0,1fr)) !important; } }
                 @media (max-width: 1024px) { .district-grid-cards { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }

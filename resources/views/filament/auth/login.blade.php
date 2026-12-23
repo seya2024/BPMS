@@ -70,7 +70,7 @@
         .bpms-brand { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; min-width: 0; }
         .bpms-brand-mark { flex: 0 0 auto; }
         .bpms-brand img {
-            height: 64px; width: auto; display: block;
+            height: 72px; width: auto; display: block;
             border-radius: 16px; background: rgba(255,255,255,.10); padding: 8px;
             box-shadow: 0 12px 30px rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.10);
         }
@@ -312,8 +312,8 @@
             margin-bottom: 22px;
         }
         .bpms-classic-brand img {
-            height: 78px; width: auto; display: block;
-            border-radius: 16px; background: #fff; padding: 6px 10px;
+            height: 96px; width: auto; max-width: 100%; display: block;
+            border-radius: 16px; background: #fff; padding: 8px 12px;
             border: 1px solid #e6eef8;
             box-shadow: 0 8px 20px rgba(2,62,138,.08);
         }
